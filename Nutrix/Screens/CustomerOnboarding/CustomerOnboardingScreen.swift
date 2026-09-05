@@ -83,12 +83,6 @@ struct CustomerOnboardingScreen: View {
                         longitude: model.longitude,
                         userId: user.id
                     ),
-                    nutrition: .init(
-                        targetCalories: 2000,
-                        targetProtein: 200,
-                        targetFats: 50,
-                        targetCarbohydrates: 200
-                    ),
                     physique: .init(kind: model.goal, targetWeight: 75)
                 )
                 let customer = try await RegisterService().customer(payload)
@@ -117,7 +111,7 @@ private struct GenderStep: View {
                 let selected = model.gender == g
                 Button { model.gender = g } label: {
                     VStack(spacing: 8) {
-                        Image(systemName: g == .male ? "mars" : "venus")
+                        Image(systemName: g == .male ? "figure.stand" : "figure.stand.dress")
                             .font(.system(size: 60))
                             .foregroundStyle(selected ? Colors.white : Colors.grayLight)
                         Text(g == .male ? "Male" : "Female")

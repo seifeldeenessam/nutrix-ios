@@ -17,13 +17,9 @@ enum UserRole: String, Codable, CaseIterable {
 
 struct User: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var name: String
 	var email: String
 	var username: String

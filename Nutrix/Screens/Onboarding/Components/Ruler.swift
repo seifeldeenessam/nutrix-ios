@@ -66,6 +66,7 @@ struct Ruler: View {
                                 }
                             }
                             .padding(.horizontal, width / 2 - tickSpacing / 2)
+                            .scrollTargetLayout()
                         }
                         .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
                         .scrollPosition(id: scrollIDBinding, anchor: .center)

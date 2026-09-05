@@ -35,15 +35,16 @@ enum SupplementUnit: String, Codable, CaseIterable {
 	case iu = "IU"
 }
 
+enum WaterUnit: String, Codable, CaseIterable {
+	case milliliter = "MILLILITER"
+	case ounce = "OUNCE"
+}
+
 struct Nutrition: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var restrictions: [RestrictionKind]
 	var customerId: String
 	var createdAt: String
@@ -52,13 +53,9 @@ struct Nutrition: Identifiable, Codable, Equatable {
 
 struct NutritionGoal: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var targetCalories: Int
 	var targetProtein: Int
 	var targetCarbohydrates: Int
@@ -71,58 +68,47 @@ struct NutritionGoal: Identifiable, Codable, Equatable {
 
 struct NutritionDiary: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var date: String
 	var nutritionId: String
 	var createdAt: String
 	var updatedAt: String
+	var meals: [NutritionDiaryMeal]
+	var supplements: [NutritionDiarySupplement]
+	var waters: [NutritionDiaryWater]
 }
 
 struct NutritionDiaryMeal: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var name: String
 	var diaryId: String
 	var createdAt: String
 	var updatedAt: String
+	var dishes: [NutritionDiaryMealDish]
 }
 
 struct NutritionDiaryMealDish: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var name: String
 	var mealId: String
 	var createdAt: String
 	var updatedAt: String
+	var ingredients: [NutritionDiaryMealDishIngredient]
 }
 
 struct NutritionDiaryMealDishIngredient: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var name: String
 	var calories: Int
 	var protein: Int
@@ -137,17 +123,63 @@ struct NutritionDiaryMealDishIngredient: Identifiable, Codable, Equatable {
 
 struct NutritionDiarySupplement: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var name: String
 	var quantity: Double
 	var unit: SupplementUnit
 	var diaryId: String
 	var createdAt: String
 	var updatedAt: String
+}
+
+struct NutritionDiaryWater: Identifiable, Codable, Equatable {
+	// ============================================
+	// PROPERTIES
+	// ============================================
+	var id: String
+	var amount: Double
+	var unit: WaterUnit
+	var diaryId: String
+	var createdAt: String
+}
+
+struct WaterLogPayload: Encodable {
+	var amount: Double
+	var unit: WaterUnit
+}
+
+struct SupplementLogPayload: Encodable {
+	var name: String
+	var quantity: Double
+	var unit: SupplementUnit
+}
+
+struct FoodSearchResult: Codable, Equatable {
+	var name: String
+	var calories: Int
+	var protein: Int
+	var carbohydrates: Int
+	var fats: Int
+	var quantity: Double
+	var unit: IngredientUnit
+}
+
+struct NutritionDaySummary: Codable, Equatable {
+	var date: String
+	var calories: Int
+	var protein: Int
+	var carbohydrates: Int
+	var fats: Int
+	var water: Double
+	var goal: NutritionGoal
+}
+
+struct NutritionGoalUpdatePayload: Encodable {
+	var targetCalories: Int?
+	var targetProtein: Int?
+	var targetCarbohydrates: Int?
+	var targetFats: Int?
+	var targetWaterIntake: Int?
 }

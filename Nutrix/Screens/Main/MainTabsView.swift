@@ -17,7 +17,9 @@ struct MainTabsView: View {
             placeholderTab("Home", systemImage: "house")
                 .tabItem { Label("Home", systemImage: "house") }
 
-            placeholderTab("Nutrition", systemImage: "fork.knife")
+            NavigationStack {
+                NutritionTodayView()
+            }
                 .tabItem { Label("Nutrition", systemImage: "fork.knife") }
 
             placeholderTab("Explore", systemImage: "safari")

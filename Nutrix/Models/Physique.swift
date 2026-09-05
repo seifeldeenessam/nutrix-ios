@@ -16,13 +16,9 @@ enum PhysiqueGoalKind: String, Codable, CaseIterable {
 
 struct Physique: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var customerId: String
 	var createdAt: String
 	var updatedAt: String
@@ -36,13 +32,9 @@ struct Physique: Identifiable, Codable, Equatable {
 
 struct PhysiqueGoal: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var kind: PhysiqueGoalKind
 	var targetWeight: Float
 	var targetBodyFatPercentage: Float?

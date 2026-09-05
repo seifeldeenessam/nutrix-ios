@@ -21,13 +21,9 @@ enum CustomerActivityLevel: String, Codable, CaseIterable {
 
 struct Customer: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var height: Double
 	var weight: Double
 	var bmi: Double
@@ -54,19 +50,11 @@ struct CustomerCreatePayload: Codable {
 		var userId: String
 	}
 
-	struct NutritionInput: Codable {
-		var targetCalories: Double
-		var targetProtein: Double
-		var targetFats: Double
-		var targetCarbohydrates: Double
-	}
-
 	struct PhysiqueInput: Codable {
 		var kind: PhysiqueGoalKind
 		var targetWeight: Double
 	}
 
 	var customer: CustomerInput
-	var nutrition: NutritionInput
 	var physique: PhysiqueInput
 }

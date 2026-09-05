@@ -34,7 +34,11 @@ enum api {
     private static let decoder: JSONDecoder = JSONDecoder()
 
     private static func request<T: Decodable>(_ method: HTTPMethod, _ path: String, body: Encodable? = nil) async throws -> T {
-        var urlRequest = URLRequest(url: baseURL.appendingPathComponent(path))
+        // `appendingPathComponent` percent-encodes "?", which breaks query-string paths like "/diary?date=...".
+        guard let url = URL(string: path, relativeTo: baseURL) else {
+            throw APIError(message: "Invalid path: \(path)")
+        }
+        var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = method.rawValue
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
 

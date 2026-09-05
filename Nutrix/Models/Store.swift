@@ -9,13 +9,9 @@ import Foundation
 
 struct Store: Identifiable, Codable, Equatable {
 	// ============================================
-	// PRIMARY KEY
+	// PROPERTIES
 	// ============================================
 	var id: String
-
-	// ============================================
-	// OWN FIELDS
-	// ============================================
 	var userId: String
 	var createdAt: String
 	var updatedAt: String
