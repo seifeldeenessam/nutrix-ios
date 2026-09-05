@@ -25,7 +25,9 @@ struct MainTabsView: View {
             placeholderTab("Explore", systemImage: "safari")
                 .tabItem { Label("Explore", systemImage: "safari") }
 
-            placeholderTab("Workouts", systemImage: "dumbbell")
+            NavigationStack {
+                WorkoutSessionView()
+            }
                 .tabItem { Label("Workouts", systemImage: "dumbbell") }
 
             ProfileTab()
