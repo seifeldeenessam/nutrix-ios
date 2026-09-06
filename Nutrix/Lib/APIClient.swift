@@ -28,7 +28,7 @@ private struct APIErrorEnvelope: Decodable {
 }
 
 enum api {
-    static let baseURL = URL(string: ProcessInfo.processInfo.environment["API_URL"] ?? "http://localhost:3000")!
+    static let baseURL = URL(string: ProcessInfo.processInfo.environment["API_URL"] ?? "https://nutrix-api-staging.up.railway.app")!
 
     private static let encoder: JSONEncoder = JSONEncoder()
     private static let decoder: JSONDecoder = JSONDecoder()
