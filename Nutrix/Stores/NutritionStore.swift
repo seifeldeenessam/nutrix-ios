@@ -50,4 +50,34 @@ final class NutritionStore {
 	func refreshAfterDiaryChange() async {
 		await loadToday()
 	}
+
+	/// Logs a quick water entry against today's diary and refreshes.
+	func logWater(amount: Double, unit: WaterUnit = .milliliter) async {
+		guard let diaryId = todayDiary?.id else { return }
+		errorMessage = nil
+		do {
+			_ = try await diaryService.addWater(diaryId: diaryId, amount: amount, unit: unit)
+			await loadToday()
+		} catch {
+			errorMessage = error.localizedDescription
+		}
+	}
+
+	func saveGoal(_ payload: NutritionGoalUpdatePayload) async {
+		errorMessage = nil
+		do {
+			goal = try await nutritionService.updateGoal(payload)
+		} catch {
+			errorMessage = error.localizedDescription
+		}
+	}
+
+	func recalculateGoal() async {
+		errorMessage = nil
+		do {
+			goal = try await nutritionService.recalculateGoal()
+		} catch {
+			errorMessage = error.localizedDescription
+		}
+	}
 }

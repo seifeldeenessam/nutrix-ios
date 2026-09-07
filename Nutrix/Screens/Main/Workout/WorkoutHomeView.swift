@@ -36,9 +36,16 @@ struct WorkoutHomeView: View {
 
 	// MARK: Header
 
+	private var todayLabel: String {
+		Date.now.formatted(.dateTime.weekday(.wide).month().day())
+	}
+
 	private var header: some View {
 		HStack(alignment: .firstTextBaseline) {
-			NxText("Workouts", variant: .h1)
+			VStack(alignment: .leading, spacing: 2) {
+				NxText("Workouts", variant: .h1)
+				NxText(todayLabel, variant: .bodySm, color: .muted)
+			}
 			Spacer()
 			NxButton(
 				variant: .tinted,
