@@ -115,7 +115,7 @@ struct NutritionTab: View {
 	// MARK: Macros
 
 	private var macroRow: some View {
-		HStack(spacing: 16) {
+		HStack(spacing: 32) {
 			MacroRing(label: "Protein", current: totals.protein, target: Double(store.goal?.targetProtein ?? 0))
 			MacroRing(label: "Carbs", current: totals.carbs, target: Double(store.goal?.targetCarbohydrates ?? 0))
 			MacroRing(label: "Fats", current: totals.fats, target: Double(store.goal?.targetFats ?? 0), ticked: true)

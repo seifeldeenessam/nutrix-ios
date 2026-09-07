@@ -15,25 +15,15 @@ enum PhysiqueGoalKind: String, Codable, CaseIterable {
 }
 
 struct Physique: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var customerId: String
 	var createdAt: String
 	var updatedAt: String
-
-	// ============================================
-	// RELATION FIELDS
-	// ============================================
 	var customer: Customer
 	var goal: PhysiqueGoal?
 }
 
 struct PhysiqueGoal: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var kind: PhysiqueGoalKind
 	var targetWeight: Float

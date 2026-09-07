@@ -8,9 +8,6 @@
 import Foundation
 
 struct Gym: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var userId: String
 	var createdAt: String

@@ -16,9 +16,6 @@ enum UserRole: String, Codable, CaseIterable {
 }
 
 struct User: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var name: String
 	var email: String
@@ -27,10 +24,6 @@ struct User: Identifiable, Codable, Equatable {
 	var avatar: String?
 	var createdAt: String
 	var updatedAt: String
-
-	// ============================================
-	// RELATION FIELDS
-	// ============================================
 	var admin: Admin?
 	var customer: Customer?
 	var gym: Gym?

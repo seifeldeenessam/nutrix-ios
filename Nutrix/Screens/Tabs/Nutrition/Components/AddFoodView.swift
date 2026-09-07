@@ -15,10 +15,13 @@ struct AddFoodView: View {
 	@Environment(\.dismiss) private var dismiss
 
 	@State private var query = ""
-	@State private var results: [FoodSearchResult] = []
+	@State private var results: [FoodResult] = []
 	@State private var isSearching = false
+	@State private var isGenerating = false
+	@State private var canGenerate = false
+	@State private var hasSearched = false
 	@State private var errorMessage: String?
-	@State private var selected: FoodSearchResult?
+	@State private var selected: FoodResult?
 
 	private let nutritionService = NutritionService()
 
@@ -57,6 +60,11 @@ struct AddFoodView: View {
 				}
 
 				SearchField(text: $query, placeholder: "Search foods", onSubmit: runSearch)
+				
+				FlowChips(labels: NutritionMock.recentSearches) { label in
+					query = label
+					runSearch()
+				}
 
 				if isSearching {
 					ProgressView().frame(maxWidth: .infinity).padding(.top, 24)
@@ -64,36 +72,49 @@ struct AddFoodView: View {
 					HStack {
 						NxText("\(results.count) result\(results.count == 1 ? "" : "s")", variant: .overline, color: .muted)
 						Spacer()
-						NxText("per serving", variant: .caption, color: .subtle)
+						NxText("per 100 g", variant: .caption, color: .subtle)
 					}
 					VStack(spacing: 0) {
-						ForEach(Array(results.enumerated()), id: \.offset) { index, food in
-							if index > 0 { Rectangle().fill(Colors.separator).frame(height: 1) }
+						ForEach(results) { food in
+							if food.id != results.first?.id { Rectangle().fill(Colors.separator).frame(height: 1) }
 							FoodSearchRow(
 								name: food.name,
-								source: "Generic · per \(NutritionFormat.integer(food.quantity)) \(food.unit.shortLabel)",
-								calories: food.calories,
-								protein: food.protein,
-								carbs: food.carbohydrates,
-								fats: food.fats,
+								source: sourceLabel(for: food),
+								calories: Int(food.per100g.calories.rounded()),
+								protein: Int(food.per100g.protein.rounded()),
+								carbs: Int(food.per100g.carbohydrates.rounded()),
+								fats: Int(food.per100g.fats.rounded()),
 								onAdd: { selected = food }
 							)
 						}
 					}
 				} else if let errorMessage {
 					NxText(errorMessage, variant: .bodySm, color: .error)
+				} else if hasSearched {
+					NxText("No matches in the database.", variant: .bodySm, color: .muted)
 				}
 
-				VStack(alignment: .leading, spacing: 12) {
-					NxText("Recent", variant: .overline, color: .muted)
-					FlowChips(labels: NutritionMock.recentSearches) { label in
-						query = label
-						runSearch()
-					}
+				if canGenerate && !isSearching {
+					generatePrompt
 				}
-				.padding(.top, 4)
 			}
 			.padding(24)
+		}
+	}
+
+	private var generatePrompt: some View {
+		Card {
+			VStack(alignment: .leading, spacing: 10) {
+				NxText("Can't find it?", variant: .body, weight: .semibold)
+				NxText("Estimate the nutrition for “\(query.trimmingCharacters(in: .whitespaces))” with AI.", variant: .caption, color: .muted)
+				NxButton(
+					variant: .outlined,
+					label: "Estimate with AI",
+					loading: isGenerating,
+					fullWidth: true,
+					action: runGenerate
+				)
+			}
 		}
 	}
 
@@ -109,6 +130,20 @@ struct AddFoodView: View {
 		.buttonStyle(NxPressStyle())
 	}
 
+	private func sourceLabel(for food: FoodResult) -> String {
+		let origin: String
+		switch food.source {
+			case "USDA": origin = "USDA"
+			case "CUSTOM": origin = "Custom"
+			case "LLM": origin = "AI estimate"
+			default: origin = food.source
+		}
+		if food.source == "LLM", let confidence = food.confidence {
+			return "\(origin) · \(Int((confidence * 100).rounded()))% confidence"
+		}
+		return "\(origin) · per 100 g"
+	}
+
 	private func runSearch() {
 		let trimmed = query.trimmingCharacters(in: .whitespaces)
 		guard !trimmed.isEmpty else { return }
@@ -116,14 +151,33 @@ struct AddFoodView: View {
 		errorMessage = nil
 		Task {
 			do {
-				// TODO(api): endpoint returns one match; wrap until it returns a list.
-				let match = try await nutritionService.searchFood(trimmed)
-				results = [match]
+				let response = try await nutritionService.searchFood(trimmed)
+				results = response.results
+				canGenerate = response.canGenerate
 			} catch {
 				results = []
+				canGenerate = false
 				errorMessage = error.localizedDescription
 			}
+			hasSearched = true
 			isSearching = false
+		}
+	}
+
+	private func runGenerate() {
+		let trimmed = query.trimmingCharacters(in: .whitespaces)
+		guard !trimmed.isEmpty else { return }
+		isGenerating = true
+		errorMessage = nil
+		Task {
+			do {
+				let food = try await nutritionService.generateFood(trimmed)
+				results = [food] + results.filter { $0.id != food.id }
+				canGenerate = false
+			} catch {
+				errorMessage = error.localizedDescription
+			}
+			isGenerating = false
 		}
 	}
 }
@@ -131,7 +185,7 @@ struct AddFoodView: View {
 // MARK: - Serving detail
 
 private struct ServingDetail: View {
-	var food: FoodSearchResult
+	var food: FoodResult
 	var initialMeal: String
 	var diaryId: String?
 	var onBack: () -> Void
@@ -145,23 +199,32 @@ private struct ServingDetail: View {
 	private let diaryService = NutritionDiaryService()
 	private let meals = ["Breakfast", "Lunch", "Dinner", "Snack"]
 
-	init(food: FoodSearchResult, initialMeal: String, diaryId: String?, onBack: @escaping () -> Void, onLogged: @escaping () -> Void) {
+	init(food: FoodResult, initialMeal: String, diaryId: String?, onBack: @escaping () -> Void, onLogged: @escaping () -> Void) {
 		self.food = food
 		self.initialMeal = initialMeal
 		self.diaryId = diaryId
 		self.onBack = onBack
 		self.onLogged = onLogged
 		_meal = State(initialValue: initialMeal)
-		_grams = State(initialValue: food.quantity > 0 ? food.quantity : 100)
+		_grams = State(initialValue: food.servings.first?.grams ?? 100)
 	}
 
-	private var factor: Double { food.quantity > 0 ? grams / food.quantity : 0 }
-	private var scaledCalories: Double { Double(food.calories) * factor }
-	private var scaledProtein: Double { Double(food.protein) * factor }
-	private var scaledCarbs: Double { Double(food.carbohydrates) * factor }
-	private var scaledFats: Double { Double(food.fats) * factor }
+	private var factor: Double { grams / 100 }
+	private var scaledCalories: Double { food.per100g.calories * factor }
+	private var scaledProtein: Double { food.per100g.protein * factor }
+	private var scaledCarbs: Double { food.per100g.carbohydrates * factor }
+	private var scaledFats: Double { food.per100g.fats * factor }
 
 	private var goal: NutritionGoal? { NutritionStore.shared.goal }
+
+	private var subtitle: String {
+		switch food.source {
+			case "USDA": return "USDA · database entry"
+			case "CUSTOM": return "Your custom food"
+			case "LLM": return "AI estimate · per 100 g"
+			default: return "Database entry"
+		}
+	}
 
 	var body: some View {
 		VStack(spacing: 0) {
@@ -170,7 +233,7 @@ private struct ServingDetail: View {
 					HStack(alignment: .top) {
 						VStack(alignment: .leading, spacing: 2) {
 							NxText(food.name, variant: .h2)
-							NxText("Generic · database entry", variant: .bodySm, color: .muted)
+							NxText(subtitle, variant: .bodySm, color: .muted)
 						}
 						Spacer()
 						Button(action: onBack) {
@@ -182,6 +245,10 @@ private struct ServingDetail: View {
 								.clipShape(Circle())
 						}
 						.buttonStyle(NxPressStyle())
+					}
+
+					if let assumptions = food.assumptions, !assumptions.isEmpty {
+						NxText(assumptions, variant: .caption, color: .subtle)
 					}
 
 					VStack(alignment: .leading, spacing: 10) {
@@ -239,11 +306,13 @@ private struct ServingDetail: View {
 	}
 
 	private var presets: [ServingPreset] {
-		let base = food.quantity > 0 ? food.quantity : 100
+		if !food.servings.isEmpty {
+			return food.servings.map { ServingPreset(label: $0.label, grams: $0.grams) }
+		}
 		return [
-			ServingPreset(label: "\(NutritionFormat.integer(base)) \(food.unit.shortLabel)", grams: base),
-			ServingPreset(label: "Half", grams: base / 2),
-			ServingPreset(label: "Double", grams: base * 2)
+			ServingPreset(label: "100 g", grams: 100),
+			ServingPreset(label: "Half", grams: 50),
+			ServingPreset(label: "Double", grams: 200)
 		]
 	}
 
@@ -262,19 +331,20 @@ private struct ServingDetail: View {
 		guard let diaryId else { onLogged(); return }
 		isSaving = true
 		errorMessage = nil
-		let scaled = FoodSearchResult(
+		let payload = IngredientLogPayload(
 			name: food.name,
 			calories: Int(scaledCalories.rounded()),
 			protein: Int(scaledProtein.rounded()),
 			carbohydrates: Int(scaledCarbs.rounded()),
 			fats: Int(scaledFats.rounded()),
 			quantity: grams,
-			unit: food.unit
+			unit: .gram,
+			foodId: food.id
 		)
 		do {
 			let mealRecord = try await diaryService.addMeal(diaryId: diaryId, name: meal)
 			let dish = try await diaryService.addDish(mealId: mealRecord.id, name: food.name)
-			_ = try await diaryService.addIngredient(dishId: dish.id, ingredient: scaled)
+			_ = try await diaryService.addIngredient(dishId: dish.id, ingredient: payload)
 			await NutritionStore.shared.refreshAfterDiaryChange()
 			onLogged()
 		} catch {

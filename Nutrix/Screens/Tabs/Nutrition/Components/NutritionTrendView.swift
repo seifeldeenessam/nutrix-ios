@@ -42,13 +42,11 @@ struct NutritionTrendView: View {
 	}
 
 	// MARK: Header
-
 	private var header: some View {
-		VStack(spacing: 2) {
-			NxText("Trend", variant: .h3)
-			NxText("Intake vs. target", variant: .caption, color: .muted)
+		VStack(alignment: .leading, spacing: 2) {
+			NxText("Trend", variant: .h1)
+			NxText("Intake vs. target", variant: .bodySm, color: .muted)
 		}
-		.frame(maxWidth: .infinity)
 	}
 
 	private var metricChips: some View {

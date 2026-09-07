@@ -20,9 +20,6 @@ enum CustomerActivityLevel: String, Codable, CaseIterable {
 }
 
 struct Customer: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var height: Double
 	var weight: Double

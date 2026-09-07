@@ -41,9 +41,6 @@ enum WaterUnit: String, Codable, CaseIterable {
 }
 
 struct Nutrition: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var restrictions: [RestrictionKind]
 	var customerId: String
@@ -52,9 +49,6 @@ struct Nutrition: Identifiable, Codable, Equatable {
 }
 
 struct NutritionGoal: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var targetCalories: Int
 	var targetProtein: Int
@@ -67,9 +61,6 @@ struct NutritionGoal: Identifiable, Codable, Equatable {
 }
 
 struct NutritionDiary: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var date: String
 	var nutritionId: String
@@ -81,9 +72,6 @@ struct NutritionDiary: Identifiable, Codable, Equatable {
 }
 
 struct NutritionDiaryMeal: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var name: String
 	var diaryId: String
@@ -93,9 +81,6 @@ struct NutritionDiaryMeal: Identifiable, Codable, Equatable {
 }
 
 struct NutritionDiaryMealDish: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var name: String
 	var mealId: String
@@ -105,9 +90,6 @@ struct NutritionDiaryMealDish: Identifiable, Codable, Equatable {
 }
 
 struct NutritionDiaryMealDishIngredient: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var name: String
 	var calories: Int
@@ -119,12 +101,10 @@ struct NutritionDiaryMealDishIngredient: Identifiable, Codable, Equatable {
 	var dishId: String
 	var createdAt: String
 	var updatedAt: String
+	var foodId: String? = nil
 }
 
 struct NutritionDiarySupplement: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var name: String
 	var quantity: Double
@@ -135,9 +115,6 @@ struct NutritionDiarySupplement: Identifiable, Codable, Equatable {
 }
 
 struct NutritionDiaryWater: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var amount: Double
 	var unit: WaterUnit
@@ -156,7 +133,39 @@ struct SupplementLogPayload: Encodable {
 	var unit: SupplementUnit
 }
 
-struct FoodSearchResult: Codable, Equatable {
+struct FoodMacros: Codable, Equatable {
+	var calories: Double
+	var protein: Double
+	var carbohydrates: Double
+	var fats: Double
+}
+
+struct FoodServing: Codable, Equatable, Identifiable {
+	var label: String
+	var grams: Double
+	var id: String { label }
+}
+
+/// One row in the food database. Macros are per 100 g; callers scale by serving.
+struct FoodResult: Identifiable, Codable, Equatable {
+	var id: String
+	var name: String
+	var source: String
+	var verified: Bool
+	var confidence: Double?
+	var assumptions: String?
+	var per100g: FoodMacros
+	var servings: [FoodServing]
+}
+
+struct FoodSearchResponse: Codable, Equatable {
+	var results: [FoodResult]
+	var canGenerate: Bool
+}
+
+/// Body for logging a diary ingredient. Values are the absolute snapshot for the
+/// chosen serving; `foodId` links back to the catalog row it came from.
+struct IngredientLogPayload: Encodable {
 	var name: String
 	var calories: Int
 	var protein: Int
@@ -164,6 +173,7 @@ struct FoodSearchResult: Codable, Equatable {
 	var fats: Int
 	var quantity: Double
 	var unit: IngredientUnit
+	var foodId: String?
 }
 
 struct NutritionDaySummary: Codable, Equatable {

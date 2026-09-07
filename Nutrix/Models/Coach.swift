@@ -8,9 +8,6 @@
 import Foundation
 
 struct Coach: Identifiable, Codable, Equatable {
-	// ============================================
-	// PROPERTIES
-	// ============================================
 	var id: String
 	var userId: String
 	var createdAt: String
