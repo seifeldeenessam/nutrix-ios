@@ -2,9 +2,7 @@
 //  AuthStore.swift
 //  Nutrix
 //
-//  Ports apps/mobile/src/stores/auth.ts (Zustand + persist) to an
-//  @Observable store. Tokens + user are persisted to UserDefaults.
-//  (The RN app used SecureStore/Keychain; this mock uses UserDefaults.)
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import Foundation

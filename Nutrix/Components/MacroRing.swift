@@ -2,9 +2,7 @@
 //  MacroRing.swift
 //  Nutrix
 //
-//  A compact macro dial: current value over the ring, "/target" beneath it,
-//  a label, and a quiet "N g left" line. `ticked` swaps the solid track for
-//  a dashed one (used for fats).
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import SwiftUI

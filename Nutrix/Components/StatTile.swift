@@ -2,8 +2,7 @@
 //  StatTile.swift
 //  Nutrix
 //
-//  A compact metric block: small label, large number, quiet unit line.
-//  Used in rows of three across the workout screens.
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import SwiftUI

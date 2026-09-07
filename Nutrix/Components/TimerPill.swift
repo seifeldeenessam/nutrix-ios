@@ -2,7 +2,7 @@
 //  TimerPill.swift
 //  Nutrix
 //
-//  Dark capsule showing elapsed session time with a slow-pulsing live dot.
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import SwiftUI

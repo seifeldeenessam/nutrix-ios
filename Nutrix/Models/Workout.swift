@@ -1,3 +1,11 @@
+//
+//  Workout.swift
+//  Nutrix
+//
+//  Created by Seif Essam on 04/09/2026.
+//
+
+
 import Foundation
 
 enum MuscleGroup: String, Codable, CaseIterable {

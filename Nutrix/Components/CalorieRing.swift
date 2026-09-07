@@ -2,8 +2,7 @@
 //  CalorieRing.swift
 //  Nutrix
 //
-//  The nutrition hero: one large ring showing calories left against the day's
-//  budget (target + calories burned). Empty track when nothing is logged.
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import SwiftUI

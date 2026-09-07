@@ -2,10 +2,7 @@
 //  RootView.swift
 //  Nutrix
 //
-//  The app router. Mirrors apps/mobile/src/app/index.tsx (boot gate) plus the
-//  post-verify redirect logic: session + customer profile → main tabs;
-//  session without a customer profile → customer onboarding; no session →
-//  onboarding intro/auth.
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import SwiftUI
@@ -17,13 +14,15 @@ struct RootView: View {
 	var body: some View {
 		Group {
 			if !auth.isAuthenticated {
-				OnboardingFlow()
+				OnboardingScreen()
 			} else if let user = auth.user {
 				destination(for: user)
 			} else if bootError {
-				ErrorView()
+				ErrorScreen()
 			} else {
-				LoadingOverlay().task { await boot() }
+				LoadingOverlay().task {
+					await boot()
+				}
 			}
 		}
 	}
@@ -32,20 +31,19 @@ struct RootView: View {
 	private func destination(for user: User) -> some View {
 		if user.role == .customer {
 			if user.customer != nil {
-				MainTabsView()
+				TabsScreen()
 			} else {
-				CustomerOnboardingScreen()
+				OnboardingCustomer()
 			}
 		} else {
-			ErrorView()
+			ErrorScreen()
 		}
 	}
 
-	/// Authenticated but no cached user — resolve it (stands in for GET /users).
 	private func boot() async {
 		do {
 			let user = try await UserService().get()
-			
+
 			if let user {
 				auth.setUser(user)
 			} else {

@@ -2,8 +2,7 @@
 //  DiaryMealCard.swift
 //  Nutrix
 //
-//  One meal in the diary: a header with the logged time and calorie total,
-//  then a row per ingredient with its serving and macro breakdown.
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import SwiftUI

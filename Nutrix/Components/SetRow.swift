@@ -2,8 +2,7 @@
 //  SetRow.swift
 //  Nutrix
 //
-//  One logged set inside an exercise card: order, reps, weight, and the
-//  set's volume, with an optional record marker.
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import SwiftUI

@@ -2,8 +2,7 @@
 //  FoodSearchRow.swift
 //  Nutrix
 //
-//  One food-database hit: name, source line, macro breakdown, calories, and
-//  a round add button that opens the serving sheet.
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import SwiftUI

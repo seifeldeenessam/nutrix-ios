@@ -2,8 +2,7 @@
 //  RestTimerBar.swift
 //  Nutrix
 //
-//  Floating dark bar that counts a rest interval down after a set is logged.
-//  Purely local — it owns its own ticking timer and reports add-time / skip.
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import Combine

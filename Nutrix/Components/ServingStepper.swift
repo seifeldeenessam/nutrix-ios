@@ -2,8 +2,7 @@
 //  ServingStepper.swift
 //  Nutrix
 //
-//  Serving-size control for the add-food sheet: a minus/plus stepper around a
-//  large gram value, plus quick-select preset chips.
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import SwiftUI

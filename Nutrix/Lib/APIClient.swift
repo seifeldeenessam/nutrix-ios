@@ -2,9 +2,7 @@
 //  APIClient.swift
 //  Nutrix
 //
-//  Ports apps/mobile/src/lib/api.ts. Talks to the backend over HTTP,
-//  attaching the bearer token from AuthStore.shared and surfacing the
-//  server's error message on non-2xx responses.
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import Foundation

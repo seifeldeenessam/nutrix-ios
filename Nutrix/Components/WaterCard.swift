@@ -2,8 +2,7 @@
 //  WaterCard.swift
 //  Nutrix
 //
-//  Water intake against the day's target: a running total, a quick-add pill,
-//  and a segmented bar that fills one glass at a time.
+//  Created by Seif Essam on 04/09/2026.
 //
 
 import SwiftUI
