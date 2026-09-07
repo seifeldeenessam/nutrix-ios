@@ -18,55 +18,55 @@ enum NxButtonSize {
 
     var isIcon: Bool {
         switch self {
-        case .iconSm, .iconMd, .iconLg: return true
-        default: return false
+			case .iconSm, .iconMd, .iconLg: return true
+			default: return false
         }
     }
 
     var paddingH: CGFloat {
         switch self {
-        case .sm: return 18
-        case .md: return 24
-        case .lg: return 32
-        default: return 0
+			case .sm: return 18
+			case .md: return 24
+			case .lg: return 32
+			default: return 0
         }
     }
 
     var paddingV: CGFloat {
         switch self {
-        case .sm: return 10
-        case .md: return 14
-        case .lg: return 16
-        default: return 0
+			case .sm: return 10
+			case .md: return 14
+			case .lg: return 16
+			default: return 0
         }
     }
 
     var fontSize: CGFloat {
         switch self {
-        case .sm: return 13
-        case .md: return 15
-        case .lg: return 16
-        default: return 15
+			case .sm: return 13
+			case .md: return 15
+			case .lg: return 16
+			default: return 15
         }
     }
 
     var iconSize: CGFloat {
         switch self {
-        case .sm: return 16
-        case .md: return 18
-        case .lg: return 20
-        case .iconSm: return 18
-        case .iconMd: return 20
-        case .iconLg: return 20
+			case .sm: return 16
+			case .md: return 18
+			case .lg: return 20
+			case .iconSm: return 18
+			case .iconMd: return 20
+			case .iconLg: return 20
         }
     }
 
     var wh: CGFloat {
         switch self {
-        case .iconSm: return 40
-        case .iconMd: return 44
-        case .iconLg: return 48
-        default: return 0
+			case .iconSm: return 40
+			case .iconMd: return 44
+			case .iconLg: return 48
+			default: return 0
         }
     }
 }
@@ -87,18 +87,17 @@ struct NxButton: View {
     private var backgroundColor: Color? {
         if isDisabled && variant == .filled { return Color(hex: "D4D4D4") }
         switch variant {
-        case .filled: return Colors.text
-        case .tinted: return Colors.backgroundAlt
-        case .outlined, .ghost, .text: return nil
+			case .filled: return Colors.text
+			case .tinted: return Colors.backgroundAlt
+			case .outlined, .ghost, .text: return nil
         }
     }
 
     private var foregroundColor: Color {
         if isDisabled && variant == .filled { return Colors.white }
         switch variant {
-        case .filled: return Colors.white
-        case .outlined, .tinted, .ghost, .text:
-            return isDisabled ? Colors.grayMid : Colors.text
+			case .filled: return Colors.white
+			case .outlined, .tinted, .ghost, .text: return isDisabled ? Colors.grayMid : Colors.text
         }
     }
 

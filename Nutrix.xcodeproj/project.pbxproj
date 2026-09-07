@@ -10,9 +10,22 @@
 		F4012508304AC99700622045 /* Nutrix.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Nutrix.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		F48EE2DC304DDC0800255ED0 /* Exceptions for "Nutrix" folder in "Nutrix" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = F4012507304AC99700622045 /* Nutrix */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		F401250A304AC99700622045 /* Nutrix */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F48EE2DC304DDC0800255ED0 /* Exceptions for "Nutrix" folder in "Nutrix" target */,
+			);
 			path = Nutrix;
 			sourceTree = "<group>";
 		};
@@ -254,6 +267,7 @@
 				DEVELOPMENT_TEAM = B896YY89S9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Nutrix/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Nutrix;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -288,6 +302,7 @@
 				DEVELOPMENT_TEAM = B896YY89S9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Nutrix/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Nutrix;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

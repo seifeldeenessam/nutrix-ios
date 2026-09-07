@@ -7,9 +7,30 @@ final class WorkoutStore {
 
 	private(set) var activeSession: WorkoutSession?
 	private(set) var history: [WorkoutSession] = []
+	private(set) var lastFinishedSession: WorkoutSession?
 	private(set) var progress: WorkoutProgress?
 	private(set) var isLoading = false
 	private(set) var errorMessage: String?
+
+	/// Completed sessions, newest first.
+	var completedSessions: [WorkoutSession] {
+		history
+			.filter { $0.isComplete && !$0.exercises.isEmpty }
+			.sorted { $0.sortDate > $1.sortDate }
+	}
+
+	/// The three most recent completed sessions for the home screen.
+	var recentSessions: [WorkoutSession] { Array(completedSessions.prefix(3)) }
+
+	private var thisWeekSessions: [WorkoutSession] {
+		let calendar = Calendar(identifier: .gregorian)
+		guard let weekStart = calendar.dateInterval(of: .weekOfYear, for: Date())?.start else { return [] }
+		return completedSessions.filter { $0.sortDate >= weekStart }
+	}
+
+	var sessionsThisWeek: Int { thisWeekSessions.count }
+
+	var volumeThisWeekKg: Double { thisWeekSessions.reduce(0) { $0 + $1.totalVolumeKg } }
 
 	private let workoutService = WorkoutService()
 
@@ -39,13 +60,18 @@ final class WorkoutStore {
 		}
 	}
 
-	func finishActiveSession() async {
-		guard let sessionId = activeSession?.id else { return }
+	@discardableResult
+	func finishActiveSession() async -> WorkoutSession? {
+		guard let sessionId = activeSession?.id else { return nil }
 		do {
-			activeSession = try await workoutService.updateSession(id: sessionId, endedAt: ISO8601DateFormatter().string(from: Date()))
+			let finished = try await workoutService.updateSession(id: sessionId, endedAt: ISO8601DateFormatter().string(from: Date()))
+			lastFinishedSession = finished
+			activeSession = nil
 			await loadHistory()
+			return finished
 		} catch {
 			errorMessage = error.localizedDescription
+			return nil
 		}
 	}
 

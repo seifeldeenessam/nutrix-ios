@@ -26,7 +26,7 @@ struct MainTabsView: View {
                 .tabItem { Label("Explore", systemImage: "safari") }
 
             NavigationStack {
-                WorkoutSessionView()
+                WorkoutHomeView()
             }
                 .tabItem { Label("Workouts", systemImage: "dumbbell") }
 

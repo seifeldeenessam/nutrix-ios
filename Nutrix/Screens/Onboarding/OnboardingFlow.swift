@@ -22,12 +22,12 @@ struct OnboardingFlow: View {
             OnboardingIntroView(path: $path)
                 .navigationDestination(for: AuthRoute.self) { route in
                     switch route {
-                    case .signUp:
-                        SignUpView(path: $path)
-                    case .signIn:
-                        SignInView(path: $path)
-                    case let .verify(verificationId, email, name):
-                        VerifyView(path: $path, verificationId: verificationId, email: email, name: name)
+						case .signUp:
+							SignUpView(path: $path)
+						case .signIn:
+							SignInView(path: $path)
+						case let .verify(verificationId, email, name):
+							VerifyView(path: $path, verificationId: verificationId, email: email, name: name)
                     }
                 }
         }

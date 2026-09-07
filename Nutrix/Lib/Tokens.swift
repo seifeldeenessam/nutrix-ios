@@ -43,13 +43,13 @@ enum TextWeight {
 
 	var manrope: ManropeWeight {
 		switch self {
-		case .extralight: return .extraLight
-		case .light: return .light
-		case .regular: return .regular
-		case .medium: return .medium
-		case .semibold: return .semibold
-		case .bold: return .bold
-		case .extrabold: return .extrabold
+			case .extralight: return .extraLight
+			case .light: return .light
+			case .regular: return .regular
+			case .medium: return .medium
+			case .semibold: return .semibold
+			case .bold: return .bold
+			case .extrabold: return .extrabold
 		}
 	}
 }
@@ -59,11 +59,11 @@ enum TextColorRole {
 
 	var color: Color {
 		switch self {
-		case .default: return Colors.text
-		case .muted: return Colors.textTertiary
-		case .subtle: return Colors.textMuted
-		case .inverse: return Colors.white
-		case .error: return Colors.error
+			case .default: return Colors.text
+			case .muted: return Colors.textTertiary
+			case .subtle: return Colors.textMuted
+			case .inverse: return Colors.white
+			case .error: return Colors.error
 		}
 	}
 }
@@ -73,27 +73,27 @@ enum TextVariant {
 
 	var size: CGFloat {
 		switch self {
-		case .display: return 44
-		case .h1: return 32
-		case .h2: return 24
-		case .h3: return 20
-		case .body: return 16
-		case .bodySm: return 14
-		case .caption: return 12
-		case .overline: return 11
+			case .display: return 44
+			case .h1: return 32
+			case .h2: return 24
+			case .h3: return 20
+			case .body: return 16
+			case .bodySm: return 14
+			case .caption: return 12
+			case .overline: return 11
 		}
 	}
 
 	var weight: TextWeight {
 		switch self {
-		case .display: return .extrabold
-		case .h1: return .extrabold
-		case .h2: return .bold
-		case .h3: return .semibold
-		case .body: return .regular
-		case .bodySm: return .regular
-		case .caption: return .medium
-		case .overline: return .semibold
+			case .display: return .extrabold
+			case .h1: return .extrabold
+			case .h2: return .bold
+			case .h3: return .semibold
+			case .body: return .regular
+			case .bodySm: return .regular
+			case .caption: return .medium
+			case .overline: return .semibold
 		}
 	}
 
@@ -108,15 +108,4 @@ enum ManropeWeight: String, CaseIterable {
 	case semibold = "Manrope-SemiBold"
 	case bold = "Manrope-Bold"
 	case extrabold = "Manrope-ExtraBold"
-}
-
-enum Fonts {
-	/// Registers every bundled Manrope face. Safe to call more than once.
-	static func register() {
-		let urls =
-			ManropeWeight.allCases.compactMap {
-				Bundle.main.url(forResource: $0.rawValue, withExtension: "ttf")
-			} as [CFURL]
-		CTFontManagerRegisterFontURLs(urls as CFArray, .process, true, nil)
-	}
 }

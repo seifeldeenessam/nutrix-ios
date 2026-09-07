@@ -44,7 +44,7 @@ struct NxText: View {
 		let display = variant.uppercase ? content.uppercased() : content
 
 		Text(display)
-			.font(.manrope(resolvedWeight.manrope, size: size))
+			.font(Font.custom(resolvedWeight.manrope.rawValue, size: size))
 			.foregroundStyle(color.color)
 			.tracking(tracking ?? 0)
 			.multilineTextAlignment(alignment)
