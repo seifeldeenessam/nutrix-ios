@@ -13,7 +13,6 @@ struct VerifyScreen: View {
 
 	let verificationId: String
 	let email: String
-	let name: String?
 
 	@State private var code = ""
 	@State private var loading = false
@@ -23,11 +22,10 @@ struct VerifyScreen: View {
 	@State private var currentVerificationId: String
 	@State private var resendTimer: Timer?
 
-	init(path: Binding<[AuthRoute]>, verificationId: String, email: String, name: String?) {
+	init(path: Binding<[AuthRoute]>, verificationId: String, email: String) {
 		_path = path
 		self.verificationId = verificationId
 		self.email = email
-		self.name = name
 		_currentVerificationId = State(initialValue: verificationId)
 	}
 
@@ -81,51 +79,52 @@ struct VerifyScreen: View {
 
 	private func handleSubmit(_ submittedCode: String) {
 		guard !submitting else { return }
+
 		submitting = true
 		error = nil
-		Task {
-			do {
-				let payload = VerifyPayload(
-					verificationId: currentVerificationId,
-					email: email,
-					name: name,
-					verificationCode: submittedCode
-				)
-				let session = try await AuthService().verify(payload)
 
-				await MainActor.run {
-					auth.setSession(access: session.access, refresh: session.refresh)
-					auth.setUser(session.user)
-					// RootView will re-route automatically via AuthStore observation.
-					path = []
-				}
+		Task {
+			defer { submitting = false }
+
+			do {
+				let session = try await AuthService().verify(
+					VerifyPayload(
+						verificationId: currentVerificationId,
+						email: email,
+						verificationCode: submittedCode
+					)
+				)
+
+				auth.setSession(access: session.access, refresh: session.refresh)
+				auth.setUser(session.user)
+
+				path = []  // RootView will re-route automatically via AuthStore observation.
 			} catch {
-				await MainActor.run {
-					submitting = false
-					self.error = error.localizedDescription
-					self.code = ""
-				}
+				self.error = error.localizedDescription
+				self.code = ""
 			}
 		}
 	}
 
 	private func handleResend() {
 		guard resendSeconds == 0 else { return }
+
 		loading = true
 		error = nil
 		code = ""
+
 		Task {
+			defer { loading = false }
+
 			do {
-				let resp = try await AuthService().initiate(InitiatePayload(email: email))
-				await MainActor.run {
-					currentVerificationId = resp.verificationId
-					resendSeconds = 60
-					startCountdown()
-				}
+				let response = try await AuthService().initiate(InitiatePayload(email: email))
+
+				currentVerificationId = response.verificationId
+				resendSeconds = 60
+				startCountdown()
 			} catch {
-				await MainActor.run { self.error = "Failed to resend code. Please try again." }
+				self.error = "Failed to resend code. Please try again."
 			}
-			await MainActor.run { loading = false }
 		}
 	}
 }

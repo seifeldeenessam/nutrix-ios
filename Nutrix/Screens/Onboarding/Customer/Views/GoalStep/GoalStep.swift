@@ -1,8 +1,8 @@
 //
-//  GoalPicker.swift
+//  GoalStep.swift
 //  Nutrix
 //
-//  Created by Seif Essam on 04/09/2026.
+//  Created by Seif Essam on 09/09/2026.
 //
 
 import SwiftUI
@@ -21,7 +21,7 @@ private let goals: [GoalOption] = [
 	.init(key: .improveEndurance, label: "Improve endurance", description: "Carb-forward, recovery-aware", icon: "waveform.path.ecg"),
 ]
 
-struct GoalPicker: View {
+struct GoalStep: View {
 	@Binding var value: PhysiqueGoalKind
 
 	var body: some View {

@@ -1,5 +1,5 @@
 //
-//  SignInScreen.swift
+//  InitiateScreen.swift
 //  Nutrix
 //
 //  Created by Seif Essam on 04/09/2026.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct SignInScreen: View {
+struct InitiateScreen: View {
 	@Binding var path: [AuthRoute]
 
 	@State private var email = ""
@@ -21,7 +21,7 @@ struct SignInScreen: View {
 			}
 
 			VStack(alignment: .leading, spacing: 8) {
-				NxText("WELCOME BACK", variant: .overline, color: .subtle)
+				NxText("WELCOME IN", variant: .overline, color: .subtle)
 				NxText("Sign in to your\naccount", variant: .h1)
 				NxText("Pick up where you left off", variant: .bodySm, color: .muted)
 			}
@@ -50,18 +50,18 @@ struct SignInScreen: View {
 
 	private func handleSend() {
 		guard !loading else { return }
+		
 		loading = true
 		error = nil
+		
 		Task {
+			defer { loading = false }
 			do {
-				let resp = try await AuthService().initiate(InitiatePayload(email: email))
-				await MainActor.run {
-					path.append(.verify(verificationId: resp.verificationId, email: email, name: nil))
-				}
+				let response = try await AuthService().initiate(InitiatePayload(email: email))
+				path.append(.verify(verificationId: response.verificationId, email: email))
 			} catch {
-				await MainActor.run { self.error = error.localizedDescription }
+				self.error = error.localizedDescription
 			}
-			await MainActor.run { loading = false }
 		}
 	}
 }

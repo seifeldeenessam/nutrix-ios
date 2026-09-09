@@ -8,12 +8,13 @@
 import SwiftUI
 
 private let stepInfo: [(title: String, description: String?)] = [
-	("What's your primary goal", "We'll calibrate daily calories and macros to match"),
+	("What should we call you", "You'r about to get started personalizing your experience"),
 	("What's your gender", "Used to estimate your basal metabolic rate"),
 	("When were you born", "Used to set age-appropriate targets"),
 	("How tall are you", nil),
 	("What's your weight", nil),
 	("How active are you, day-to-day", "Excluding workouts — we'll add those separately"),
+	("What's your primary goal", "We'll calibrate daily calories and macros to match"),
 	("Where are you", "Optional. Powers nearby gyms, weather forecasts, and outdoor route tracking"),
 	("You are all set", "Here's a summary of your profile."),
 ]

@@ -14,6 +14,7 @@ enum StorageKeys {
 	static let user = "nutrix.user"
 }
 
+@MainActor
 @Observable
 final class AuthStore {
 	static let shared = AuthStore()
@@ -22,10 +23,12 @@ final class AuthStore {
 	private(set) var refresh: String?
 	private(set) var user: User?
 
-	init() {
+	private init() {
 		let defaults = UserDefaults.standard
-		access = defaults.string(forKey: StorageKeys.access)
-		refresh = defaults.string(forKey: StorageKeys.refresh)
+
+		access = Keychain.string(for: StorageKeys.access)
+		refresh = Keychain.string(for: StorageKeys.refresh)
+
 		if let data = defaults.data(forKey: StorageKeys.user) {
 			user = try? JSONDecoder().decode(User.self, from: data)
 		}
@@ -36,9 +39,9 @@ final class AuthStore {
 	func setSession(access: String, refresh: String) {
 		self.access = access
 		self.refresh = refresh
-		let defaults = UserDefaults.standard
-		defaults.set(access, forKey: StorageKeys.access)
-		defaults.set(refresh, forKey: StorageKeys.refresh)
+
+		Keychain.set(access, for: StorageKeys.access)
+		Keychain.set(refresh, for: StorageKeys.refresh)
 	}
 
 	func setUser(_ user: User?) {
@@ -55,9 +58,13 @@ final class AuthStore {
 		access = nil
 		refresh = nil
 		user = nil
+
+		// Remove session from Keychain
+		Keychain.remove(StorageKeys.access)
+		Keychain.remove(StorageKeys.refresh)
+
+		// Remove user from UserDefaults
 		let defaults = UserDefaults.standard
-		defaults.removeObject(forKey: StorageKeys.access)
-		defaults.removeObject(forKey: StorageKeys.refresh)
 		defaults.removeObject(forKey: StorageKeys.user)
 	}
 }

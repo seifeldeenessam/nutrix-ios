@@ -36,5 +36,6 @@ struct TabsScreen: View {
 			.tabItem { Label("Profile", systemImage: "person") }
 		}
 		.tint(Colors.accent)
+		.colorScheme(.light)
 	}
 }

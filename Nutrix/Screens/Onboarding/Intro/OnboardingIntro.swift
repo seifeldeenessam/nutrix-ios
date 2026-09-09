@@ -26,7 +26,15 @@ struct OnboardingIntro: View {
 
 				VStack(alignment: .leading, spacing: 32) {
 					tagline
-					actions
+
+					NxButton(
+						variant: .tinted,
+						label: "Get started",
+						endIcon: "arrow.right",
+						fullWidth: true
+					) {
+						path.append(.initiate)
+					}
 				}
 			}
 			.padding(32)
@@ -73,39 +81,6 @@ struct OnboardingIntro: View {
 			)
 			.font(.manrope(.regular, size: 14))
 			.foregroundStyle(Colors.gray)
-		}
-	}
-
-	private var actions: some View {
-		VStack(spacing: 16) {
-			NxButton(
-				variant: .tinted,
-				label: "Get started",
-				endIcon: "arrow.right",
-				fullWidth: true
-			) {
-				path.append(.signUp)
-			}
-
-			HStack(spacing: 4) {
-				NxText(
-					"Already a user?",
-					variant: .bodySm,
-					color: .subtle,
-					weight: .medium
-				)
-				Button {
-					path.append(.signIn)
-				} label: {
-					NxText(
-						"Sign in instead",
-						variant: .bodySm,
-						color: .inverse,
-						weight: .medium
-					)
-				}
-				.buttonStyle(.plain)
-			}
 		}
 	}
 }

@@ -10,6 +10,7 @@ import Observation
 
 @Observable
 final class OnboardingCustomerStore {
+	var name: String = ""
 	var goal: PhysiqueGoalKind = .loseWeight
 	var gender: CustomerGender = .male
 	var birthdate: Date = OnboardingCustomerStore.defaultBirthdate()

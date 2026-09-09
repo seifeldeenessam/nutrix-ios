@@ -8,9 +8,8 @@
 import SwiftUI
 
 enum AuthRoute: Hashable {
-	case signUp
-	case signIn
-	case verify(verificationId: String, email: String, name: String?)
+	case initiate
+	case verify(verificationId: String, email: String)
 }
 
 struct OnboardingScreen: View {
@@ -21,12 +20,10 @@ struct OnboardingScreen: View {
 			OnboardingIntro(path: $path)
 				.navigationDestination(for: AuthRoute.self) { route in
 					switch route {
-					case .signUp:
-						SignUpScreen(path: $path)
-					case .signIn:
-						SignInScreen(path: $path)
-					case .verify(let verificationId, let email, let name):
-						VerifyScreen(path: $path, verificationId: verificationId, email: email, name: name)
+					case .initiate:
+						InitiateScreen(path: $path)
+					case .verify(let verificationId, let email):
+						VerifyScreen(path: $path, verificationId: verificationId, email: email)
 					}
 				}
 		}

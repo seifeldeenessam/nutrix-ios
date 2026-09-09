@@ -35,6 +35,11 @@ struct Customer: Identifiable, Codable, Equatable {
 }
 
 struct CustomerCreatePayload: Codable {
+	struct UserInput: Codable {
+		var id: String
+		var name: String
+	}
+
 	struct CustomerInput: Codable {
 		var height: Double
 		var weight: Double
@@ -44,7 +49,6 @@ struct CustomerCreatePayload: Codable {
 		var activityLevel: CustomerActivityLevel
 		var latitude: Double?
 		var longitude: Double?
-		var userId: String
 	}
 
 	struct PhysiqueInput: Codable {
@@ -52,6 +56,7 @@ struct CustomerCreatePayload: Codable {
 		var targetWeight: Double
 	}
 
+	var user: UserInput
 	var customer: CustomerInput
 	var physique: PhysiqueInput
 }

@@ -19,7 +19,7 @@ struct Ruler: View {
 	var caption: String?
 
 	@State private var containerWidth: CGFloat = 0
-	@State private var scrollProxy: ScrollViewProxy? = nil
+	@State private var scrollIndex: Int? = nil
 
 	private var totalSteps: Int { Int(((max - min) / step).rounded()) }
 
@@ -67,10 +67,27 @@ struct Ruler: View {
 							.scrollTargetLayout()
 						}
 						.scrollTargetBehavior(.viewAligned(limitBehavior: .always))
-						.scrollPosition(id: scrollIDBinding, anchor: .center)
+						.scrollPosition(id: $scrollIndex, anchor: .center)
+						// Scroll → value: update value when the user drags to a new tick
+						.onChange(of: scrollIndex) { _, newIdx in
+							guard let newIdx else { return }
+							let raw = min + Double(newIdx) * step
+							let clamped = Swift.max(min, Swift.min(max, raw))
+							let rounded = (clamped / step).rounded() * step
+							let newValue = Double(String(format: step < 1 ? "%.1f" : "%.0f", rounded)) ?? rounded
+							guard newValue != value else { return }
+							value = newValue
+						}
+						// Value → scroll: animate to new position when value is set externally
+						.onChange(of: value) { _, newValue in
+							let newIdx = Int(((newValue - min) / step).rounded())
+							guard scrollIndex != newIdx else { return }
+							withAnimation { scrollIndex = newIdx }
+						}
 						.frame(height: rulerHeight)
 						.onAppear {
 							let idx = Int(((value - min) / step).rounded())
+							scrollIndex = idx
 							proxy.scrollTo(idx, anchor: .center)
 						}
 					}
@@ -84,20 +101,6 @@ struct Ruler: View {
 			}
 		}
 		.frame(maxWidth: .infinity)
-	}
-
-	// Bind scroll position index ↔ value
-	private var scrollIDBinding: Binding<Int?> {
-		Binding(
-			get: { Int(((value - min) / step).rounded()) },
-			set: { idx in
-				guard let idx else { return }
-				let raw = min + Double(idx) * step
-				let clamped = Swift.max(min, Swift.min(max, raw))
-				let rounded = (clamped / step).rounded() * step
-				value = Double(String(format: step < 1 ? "%.1f" : "%.0f", rounded)) ?? rounded
-			}
-		)
 	}
 
 	private func tickHeight(index: Int) -> CGFloat {
