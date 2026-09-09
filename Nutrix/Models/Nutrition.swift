@@ -21,6 +21,7 @@ enum RestrictionKind: String, Codable, CaseIterable {
 enum IngredientUnit: String, Codable, CaseIterable {
 	case gram = "GRAM"
 	case milliliter = "MILLILITER"
+	case liter = "LITER"
 	case ounce = "OUNCE"
 	case tablespoon = "TABLESPOON"
 	case teaspoon = "TEASPOON"
@@ -192,4 +193,56 @@ struct NutritionGoalUpdatePayload: Encodable {
 	var targetCarbohydrates: Int?
 	var targetFats: Int?
 	var targetWaterIntake: Int?
+}
+
+// MARK: - Saved dish templates
+
+/// A reusable dish the customer saved. Wire-identical to a diary dish minus the
+/// meal linkage; the API only ever returns these from `/nutrition/dishes`.
+struct DishTemplate: Identifiable, Codable, Equatable {
+	var id: String
+	var name: String
+	var ingredients: [NutritionDiaryMealDishIngredient]
+	var createdAt: String
+	var updatedAt: String
+}
+
+/// One food the user has dialed in but not yet logged or saved. Lives only in
+/// view state (the Add Food tray, the dish editor).
+struct IngredientDraft: Identifiable, Equatable {
+	var id = UUID()
+	var name: String
+	var calories: Int
+	var protein: Int
+	var carbohydrates: Int
+	var fats: Int
+	var quantity: Double
+	var unit: IngredientUnit
+	var foodId: String?
+
+	var asPayload: IngredientLogPayload {
+		IngredientLogPayload(
+			name: name,
+			calories: calories,
+			protein: protein,
+			carbohydrates: carbohydrates,
+			fats: fats,
+			quantity: quantity,
+			unit: unit,
+			foodId: foodId
+		)
+	}
+}
+
+struct DishTemplatePayload: Encodable {
+	var name: String
+	var ingredients: [IngredientLogPayload]
+}
+
+struct LogDishPayload: Encodable {
+	var mealName: String
+	var templateId: String?
+	var dishName: String?
+	var ingredients: [IngredientLogPayload]?
+	var multiplier: Double?
 }

@@ -38,7 +38,7 @@ enum NutritionMock {
 		"Breakfast": "07:20",
 		"Lunch": "12:45",
 		"Dinner": "19:10",
-		"Snack": "16:05"
+		"Snack": "16:05",
 	]
 
 	static func mealTime(for mealName: String) -> String {

@@ -2,371 +2,164 @@
 //  AddFoodView.swift
 //  Nutrix
 //
-//  Two-step bottom sheet: search the food database, then dial in a serving and
-//  log it into a meal.
+//  Bottom sheet for logging food. Search/estimate foods, dial servings, stack
+//  them in a tray, then log the tray into a meal or save it as a reusable dish.
 //
 
 import SwiftUI
 
 struct AddFoodView: View {
 	var diaryId: String?
-	var initialMeal: String = "Snack"
+	var initialMeal: String = MealSlot.suggested()
 
 	@Environment(\.dismiss) private var dismiss
 
-	@State private var query = ""
-	@State private var results: [FoodResult] = []
-	@State private var isSearching = false
-	@State private var isGenerating = false
-	@State private var canGenerate = false
-	@State private var hasSearched = false
-	@State private var errorMessage: String?
-	@State private var selected: FoodResult?
-
-	private let nutritionService = NutritionService()
-
-	var body: some View {
-		NavigationStack {
-			Group {
-				if let selected {
-					ServingDetail(
-						food: selected,
-						initialMeal: initialMeal,
-						diaryId: diaryId,
-						onBack: { self.selected = nil },
-						onLogged: { dismiss() }
-					)
-				} else {
-					searchList
-				}
-			}
-			.background(Colors.background.ignoresSafeArea())
-			.toolbar(.hidden, for: .navigationBar)
-		}
-	}
-
-	// MARK: Search
-
-	private var searchList: some View {
-		ScrollView {
-			VStack(alignment: .leading, spacing: 20) {
-				HStack(alignment: .top) {
-					VStack(alignment: .leading, spacing: 2) {
-						NxText("Add food", variant: .h2)
-						NxText("Searching the food database", variant: .bodySm, color: .muted)
-					}
-					Spacer()
-					closeButton
-				}
-
-				SearchField(text: $query, placeholder: "Search foods", onSubmit: runSearch)
-				
-				FlowChips(labels: NutritionMock.recentSearches) { label in
-					query = label
-					runSearch()
-				}
-
-				if isSearching {
-					ProgressView().frame(maxWidth: .infinity).padding(.top, 24)
-				} else if !results.isEmpty {
-					HStack {
-						NxText("\(results.count) result\(results.count == 1 ? "" : "s")", variant: .overline, color: .muted)
-						Spacer()
-						NxText("per 100 g", variant: .caption, color: .subtle)
-					}
-					VStack(spacing: 0) {
-						ForEach(results) { food in
-							if food.id != results.first?.id { Rectangle().fill(Colors.separator).frame(height: 1) }
-							FoodSearchRow(
-								name: food.name,
-								source: sourceLabel(for: food),
-								calories: Int(food.per100g.calories.rounded()),
-								protein: Int(food.per100g.protein.rounded()),
-								carbs: Int(food.per100g.carbohydrates.rounded()),
-								fats: Int(food.per100g.fats.rounded()),
-								onAdd: { selected = food }
-							)
-						}
-					}
-				} else if let errorMessage {
-					NxText(errorMessage, variant: .bodySm, color: .error)
-				} else if hasSearched {
-					NxText("No matches in the database.", variant: .bodySm, color: .muted)
-				}
-
-				if canGenerate && !isSearching {
-					generatePrompt
-				}
-			}
-			.padding(24)
-		}
-	}
-
-	private var generatePrompt: some View {
-		Card {
-			VStack(alignment: .leading, spacing: 10) {
-				NxText("Can't find it?", variant: .body, weight: .semibold)
-				NxText("Estimate the nutrition for “\(query.trimmingCharacters(in: .whitespaces))” with AI.", variant: .caption, color: .muted)
-				NxButton(
-					variant: .outlined,
-					label: "Estimate with AI",
-					loading: isGenerating,
-					fullWidth: true,
-					action: runGenerate
-				)
-			}
-		}
-	}
-
-	private var closeButton: some View {
-		Button { dismiss() } label: {
-			Image(systemName: "xmark")
-				.font(.system(size: 14, weight: .bold))
-				.foregroundStyle(Colors.text)
-				.frame(width: 32, height: 32)
-				.background(Colors.backgroundAlt)
-				.clipShape(Circle())
-		}
-		.buttonStyle(NxPressStyle())
-	}
-
-	private func sourceLabel(for food: FoodResult) -> String {
-		let origin: String
-		switch food.source {
-			case "USDA": origin = "USDA"
-			case "CUSTOM": origin = "Custom"
-			case "LLM": origin = "AI estimate"
-			default: origin = food.source
-		}
-		if food.source == "LLM", let confidence = food.confidence {
-			return "\(origin) · \(Int((confidence * 100).rounded()))% confidence"
-		}
-		return "\(origin) · per 100 g"
-	}
-
-	private func runSearch() {
-		let trimmed = query.trimmingCharacters(in: .whitespaces)
-		guard !trimmed.isEmpty else { return }
-		isSearching = true
-		errorMessage = nil
-		Task {
-			do {
-				let response = try await nutritionService.searchFood(trimmed)
-				results = response.results
-				canGenerate = response.canGenerate
-			} catch {
-				results = []
-				canGenerate = false
-				errorMessage = error.localizedDescription
-			}
-			hasSearched = true
-			isSearching = false
-		}
-	}
-
-	private func runGenerate() {
-		let trimmed = query.trimmingCharacters(in: .whitespaces)
-		guard !trimmed.isEmpty else { return }
-		isGenerating = true
-		errorMessage = nil
-		Task {
-			do {
-				let food = try await nutritionService.generateFood(trimmed)
-				results = [food] + results.filter { $0.id != food.id }
-				canGenerate = false
-			} catch {
-				errorMessage = error.localizedDescription
-			}
-			isGenerating = false
-		}
-	}
-}
-
-// MARK: - Serving detail
-
-private struct ServingDetail: View {
-	var food: FoodResult
-	var initialMeal: String
-	var diaryId: String?
-	var onBack: () -> Void
-	var onLogged: () -> Void
-
 	@State private var meal: String
-	@State private var grams: Double
-	@State private var isSaving = false
+	@State private var tray: [IngredientDraft] = []
+	@State private var trayExpanded = false
+	@State private var showSavePrompt = false
+	@State private var saveName = ""
 	@State private var errorMessage: String?
+	@State private var isWorking = false
 
 	private let diaryService = NutritionDiaryService()
 	private let meals = ["Breakfast", "Lunch", "Dinner", "Snack"]
 
-	init(food: FoodResult, initialMeal: String, diaryId: String?, onBack: @escaping () -> Void, onLogged: @escaping () -> Void) {
-		self.food = food
-		self.initialMeal = initialMeal
+	init(diaryId: String?, initialMeal: String = MealSlot.suggested()) {
 		self.diaryId = diaryId
-		self.onBack = onBack
-		self.onLogged = onLogged
+		self.initialMeal = initialMeal
 		_meal = State(initialValue: initialMeal)
-		_grams = State(initialValue: food.servings.first?.grams ?? 100)
 	}
 
-	private var factor: Double { grams / 100 }
-	private var scaledCalories: Double { food.per100g.calories * factor }
-	private var scaledProtein: Double { food.per100g.protein * factor }
-	private var scaledCarbs: Double { food.per100g.carbohydrates * factor }
-	private var scaledFats: Double { food.per100g.fats * factor }
+	private var trayCalories: Int { tray.reduce(0) { $0 + $1.calories } }
 
-	private var goal: NutritionGoal? { NutritionStore.shared.goal }
-
-	private var subtitle: String {
-		switch food.source {
-			case "USDA": return "USDA · database entry"
-			case "CUSTOM": return "Your custom food"
-			case "LLM": return "AI estimate · per 100 g"
-			default: return "Database entry"
-		}
+	private var derivedDishName: String {
+		guard let first = tray.first else { return "Dish" }
+		return tray.count == 1 ? first.name : "\(first.name) +\(tray.count - 1)"
 	}
 
 	var body: some View {
-		VStack(spacing: 0) {
-			ScrollView {
-				VStack(alignment: .leading, spacing: 24) {
-					HStack(alignment: .top) {
-						VStack(alignment: .leading, spacing: 2) {
-							NxText(food.name, variant: .h2)
-							NxText(subtitle, variant: .bodySm, color: .muted)
-						}
-						Spacer()
-						Button(action: onBack) {
-							Image(systemName: "chevron.left")
-								.font(.system(size: 14, weight: .bold))
-								.foregroundStyle(Colors.text)
-								.frame(width: 32, height: 32)
-								.background(Colors.backgroundAlt)
-								.clipShape(Circle())
-						}
-						.buttonStyle(NxPressStyle())
-					}
+		NavigationStack {
+			VStack(spacing: 0) {
+				FoodPicker(
+					onPick: { tray.append($0) },
+					onClose: { dismiss() }
+				)
 
-					if let assumptions = food.assumptions, !assumptions.isEmpty {
-						NxText(assumptions, variant: .caption, color: .subtle)
-					}
+				if !tray.isEmpty {
+					trayBar
+				}
+				if let errorMessage {
+					NxText(errorMessage, variant: .bodySm, color: .error)
+						.padding(.horizontal, 24).padding(.bottom, 8)
+				}
+			}
+			.background(Colors.background.ignoresSafeArea())
+			.toolbar(.hidden, for: .navigationBar)
+			.alert("Save as dish", isPresented: $showSavePrompt) {
+				TextField("Dish name", text: $saveName)
+				Button("Cancel", role: .cancel) {}
+				Button("Save") { Task { await saveAsDish() } }
+			} message: {
+				Text("Reuse this combination later from My Dishes.")
+			}
+		}
+	}
 
-					VStack(alignment: .leading, spacing: 10) {
-						NxText("Meal", variant: .overline, color: .muted)
-						HStack(spacing: 8) {
-							ForEach(meals, id: \.self) { option in
-								Chip(label: option, selected: meal == option, onSelect: { _ in meal = option })
+	private var trayBar: some View {
+		VStack(spacing: 10) {
+			Button {
+				trayExpanded.toggle()
+			} label: {
+				HStack {
+					NxText("\(tray.count) item\(tray.count == 1 ? "" : "s") · \(trayCalories) kcal", variant: .body, weight: .bold)
+					Spacer()
+					Image(systemName: trayExpanded ? "chevron.down" : "chevron.up")
+						.font(.system(size: 13, weight: .bold)).foregroundStyle(Colors.textMuted)
+				}
+			}
+			.buttonStyle(NxPressStyle())
+
+			if trayExpanded {
+				VStack(spacing: 0) {
+					ForEach(tray) { item in
+						HStack {
+							VStack(alignment: .leading, spacing: 2) {
+								NxText(item.name, variant: .bodySm, weight: .semibold)
+								NxText("\(NutritionFormat.integer(item.quantity)) \(item.unit.shortLabel) · \(item.calories) kcal", variant: .caption, color: .muted)
+							}
+							Spacer()
+							Button {
+								tray.removeAll { $0.id == item.id }
+							} label: {
+								Image(systemName: "minus.circle.fill").foregroundStyle(Colors.textMuted)
 							}
 						}
-					}
-
-					VStack(alignment: .leading, spacing: 10) {
-						NxText("Serving", variant: .overline, color: .muted)
-						ServingStepper(grams: $grams, presets: presets)
-					}
-
-					VStack(alignment: .leading, spacing: 10) {
-						NxText("This serving adds", variant: .overline, color: .muted)
-						Card {
-							VStack(spacing: 0) {
-								addsRow("Calories", value: "\(NutritionFormat.integer(scaledCalories)) kcal", pct: NutritionFormat.percent(scaledCalories, of: Double(goal?.targetCalories ?? 0)))
-								Divider()
-								addsRow("Protein", value: NutritionFormat.grams(scaledProtein), pct: NutritionFormat.percent(scaledProtein, of: Double(goal?.targetProtein ?? 0)))
-								Divider()
-								addsRow("Carbohydrates", value: NutritionFormat.grams(scaledCarbs), pct: NutritionFormat.percent(scaledCarbs, of: Double(goal?.targetCarbohydrates ?? 0)))
-								Divider()
-								addsRow("Fats", value: NutritionFormat.grams(scaledFats), pct: NutritionFormat.percent(scaledFats, of: Double(goal?.targetFats ?? 0)))
-							}
-						}
-					}
-
-					if let errorMessage {
-						NxText(errorMessage, variant: .bodySm, color: .error)
+						.padding(.vertical, 8)
 					}
 				}
-				.padding(24)
 			}
 
-			VStack(spacing: 6) {
-				NxButton(
-					variant: .filled,
-					label: "Add to \(meal) · \(NutritionFormat.integer(scaledCalories)) kcal",
-					loading: isSaving,
-					fullWidth: true,
-					action: { Task { await log() } }
-				)
-				NxText("Logged as an ingredient inside a dish", variant: .caption, color: .subtle)
+			HStack(spacing: 8) {
+				ForEach(meals, id: \.self) { option in
+					Chip(label: option, selected: meal == option, onSelect: { _ in meal = option })
+				}
 			}
-			.padding(.horizontal, 24)
-			.padding(.top, 12)
-			.padding(.bottom, 8)
-			.background(Colors.background)
-			.overlay(alignment: .top) { Rectangle().fill(Colors.separator).frame(height: 1) }
+
+			HStack(spacing: 12) {
+				NxButton(variant: .filled, label: "Log to \(meal)", loading: isWorking, fullWidth: true) {
+					Task { await logTray() }
+				}
+				NxButton(variant: .outlined, label: "Save as dish", fullWidth: false) {
+					saveName = derivedDishName
+					showSavePrompt = true
+				}
+			}
 		}
+		.padding(16)
+		.background(Colors.surface)
+		.clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+		.padding(.horizontal, 16)
+		.padding(.bottom, 8)
 	}
 
-	private var presets: [ServingPreset] {
-		if !food.servings.isEmpty {
-			return food.servings.map { ServingPreset(label: $0.label, grams: $0.grams) }
+	private func logTray() async {
+		guard let diaryId else {
+			dismiss()
+			return
 		}
-		return [
-			ServingPreset(label: "100 g", grams: 100),
-			ServingPreset(label: "Half", grams: 50),
-			ServingPreset(label: "Double", grams: 200)
-		]
-	}
-
-	private func addsRow(_ label: String, value: String, pct: Int) -> some View {
-		HStack {
-			NxText(label, variant: .body, weight: .semibold)
-			Spacer()
-			NxText("\(pct)% of target", variant: .caption, color: .muted)
-			NxText(value, variant: .body, weight: .bold)
-				.frame(minWidth: 84, alignment: .trailing)
-		}
-		.padding(.vertical, 12)
-	}
-
-	private func log() async {
-		guard let diaryId else { onLogged(); return }
-		isSaving = true
+		isWorking = true
 		errorMessage = nil
-		let payload = IngredientLogPayload(
-			name: food.name,
-			calories: Int(scaledCalories.rounded()),
-			protein: Int(scaledProtein.rounded()),
-			carbohydrates: Int(scaledCarbs.rounded()),
-			fats: Int(scaledFats.rounded()),
-			quantity: grams,
-			unit: .gram,
-			foodId: food.id
-		)
 		do {
-			let mealRecord = try await diaryService.addMeal(diaryId: diaryId, name: meal)
-			let dish = try await diaryService.addDish(mealId: mealRecord.id, name: food.name)
-			_ = try await diaryService.addIngredient(dishId: dish.id, ingredient: payload)
+			_ = try await diaryService.logDish(
+				diaryId: diaryId,
+				LogDishPayload(
+					mealName: meal,
+					templateId: nil,
+					dishName: derivedDishName,
+					ingredients: tray.map(\.asPayload),
+					multiplier: 1
+				)
+			)
 			await NutritionStore.shared.refreshAfterDiaryChange()
-			onLogged()
+			dismiss()
 		} catch {
 			errorMessage = error.localizedDescription
 		}
-		isSaving = false
+		isWorking = false
 	}
-}
 
-// MARK: - Chip flow
-
-private struct FlowChips: View {
-	var labels: [String]
-	var onTap: (String) -> Void
-
-	var body: some View {
-		ScrollView(.horizontal, showsIndicators: false) {
-			HStack(spacing: 8) {
-				ForEach(labels, id: \.self) { label in
-					Chip(label: label, selected: false, onSelect: { _ in onTap(label) })
-				}
-			}
+	private func saveAsDish() async {
+		let name = saveName.trimmingCharacters(in: .whitespaces)
+		guard !name.isEmpty else { return }
+		isWorking = true
+		errorMessage = nil
+		let created = await DishStore.shared.save(name: name, ingredients: tray.map(\.asPayload))
+		if created == nil {
+			errorMessage = DishStore.shared.errorMessage
+		} else {
+			dismiss()
 		}
+		isWorking = false
 	}
 }

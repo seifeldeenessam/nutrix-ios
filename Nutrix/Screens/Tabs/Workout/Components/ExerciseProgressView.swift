@@ -21,7 +21,7 @@ struct ExerciseProgressView: View {
 	private let rangeOptions = [
 		SegmentedOption(label: "30 Days", value: "30d"),
 		SegmentedOption(label: "90 Days", value: "90d"),
-		SegmentedOption(label: "All Time", value: "all")
+		SegmentedOption(label: "All Time", value: "all"),
 	]
 
 	private var trend: [WorkoutVolumePoint] { store.progress?.volumeTrend ?? [] }
@@ -46,7 +46,7 @@ struct ExerciseProgressView: View {
 				Segmented(
 					options: [
 						SegmentedOption(label: "KG", value: WeightUnit.kilogram.rawValue),
-						SegmentedOption(label: "LB", value: WeightUnit.pound.rawValue)
+						SegmentedOption(label: "LB", value: WeightUnit.pound.rawValue),
 					],
 					value: $unitRaw
 				)

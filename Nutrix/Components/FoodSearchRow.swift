@@ -48,11 +48,25 @@ struct FoodSearchRow: View {
 
 #Preview {
 	VStack(spacing: 0) {
-		FoodSearchRow(name: "Chicken breast, grilled", source: "Generic · per 100 g",
-			calories: 165, protein: 31, carbs: 0, fats: 4, onAdd: {})
+		FoodSearchRow(
+			name: "Chicken breast, grilled",
+			source: "Generic · per 100 g",
+			calories: 165,
+			protein: 31,
+			carbs: 0,
+			fats: 4,
+			onAdd: {}
+		)
 		Divider()
-		FoodSearchRow(name: "Rotisserie chicken", source: "Deli · per 100 g",
-			calories: 190, protein: 25, carbs: 1, fats: 9, onAdd: {})
+		FoodSearchRow(
+			name: "Rotisserie chicken",
+			source: "Deli · per 100 g",
+			calories: 190,
+			protein: 25,
+			carbs: 1,
+			fats: 9,
+			onAdd: {}
+		)
 	}
 	.padding(24)
 }

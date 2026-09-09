@@ -38,7 +38,8 @@ struct WorkoutHistoryView: View {
 		.toolbar {
 			ToolbarItem(placement: .topBarTrailing) {
 				// TODO(filter): open a muscle-group / date-range filter sheet.
-				Button {} label: {
+				Button {
+				} label: {
 					Image(systemName: "slider.horizontal.3")
 						.foregroundStyle(Colors.text)
 				}
@@ -77,7 +78,9 @@ struct WorkoutHistoryView: View {
 			Card(mode: .elevated) {
 				VStack(spacing: 0) {
 					ForEach(Array(session.exercises.enumerated()), id: \.element.id) { index, exercise in
-						Button { selectedExercise = exercise.exercise } label: {
+						Button {
+							selectedExercise = exercise.exercise
+						} label: {
 							exerciseRow(exercise)
 						}
 						.buttonStyle(NxPressStyle())

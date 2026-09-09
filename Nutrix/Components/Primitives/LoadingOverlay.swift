@@ -8,10 +8,10 @@
 import SwiftUI
 
 struct LoadingOverlay: View {
-    var body: some View {
-        ZStack {
-            Colors.background.ignoresSafeArea()
-            ProgressView()
-        }
-    }
+	var body: some View {
+		ZStack {
+			Colors.background.ignoresSafeArea()
+			ProgressView()
+		}
+	}
 }

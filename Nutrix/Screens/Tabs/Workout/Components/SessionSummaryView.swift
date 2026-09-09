@@ -104,7 +104,9 @@ struct SessionSummaryView: View {
 		VStack(alignment: .leading, spacing: 10) {
 			NxText("Personal record", variant: .overline, color: .muted)
 			ForEach(records) { exercise in
-				Button { progressExercise = exercise.exercise } label: {
+				Button {
+					progressExercise = exercise.exercise
+				} label: {
 					HStack(spacing: 12) {
 						Image(systemName: "chart.line.uptrend.xyaxis")
 							.font(.system(size: 18, weight: .semibold))

@@ -18,6 +18,9 @@ struct NutritionTab: View {
 	@State private var addFoodTarget: AddFoodTarget?
 	@State private var showTrend = false
 	@State private var showTargets = false
+	@State private var showDishes = false
+	@State private var saveDishFrom: NutritionDiaryMeal?
+	@State private var saveDishName = ""
 
 	private var totals: MacroTotals { store.todayDiary?.dayTotals ?? MacroTotals() }
 	private var water: Double { store.todayDiary?.waterTotal ?? 0 }
@@ -32,8 +35,8 @@ struct NutritionTab: View {
 				header
 				heroSection
 				macroRow
-				waterCard
 				diarySection
+				waterCard
 
 				if let errorMessage = store.errorMessage {
 					NxText(errorMessage, variant: .bodySm, color: .error)
@@ -49,7 +52,33 @@ struct NutritionTab: View {
 		}
 		.navigationDestination(isPresented: $showTrend) { NutritionTrendView() }
 		.navigationDestination(isPresented: $showTargets) { DailyTargetsView() }
+		.navigationDestination(isPresented: $showDishes) { ManageDishesView() }
 		.safeAreaInset(edge: .bottom) { bottomBar }
+		.alert("Save as dish", isPresented: Binding(get: { saveDishFrom != nil }, set: { if !$0 { saveDishFrom = nil } })) {
+			TextField("Dish name", text: $saveDishName)
+			Button("Cancel", role: .cancel) { saveDishFrom = nil }
+			Button("Save") {
+				if let meal = saveDishFrom {
+					let payload = meal.ingredients.map { i in
+						IngredientLogPayload(
+							name: i.name,
+							calories: i.calories,
+							protein: i.protein,
+							carbohydrates: i.carbohydrates,
+							fats: i.fats,
+							quantity: i.quantity,
+							unit: i.unit,
+							foodId: i.foodId
+						)
+					}
+					let name = saveDishName
+					Task { await DishStore.shared.save(name: name, ingredients: payload) }
+				}
+				saveDishFrom = nil
+			}
+		} message: {
+			Text("Reuse this meal's items as a saved dish.")
+		}
 	}
 
 	// MARK: Header
@@ -59,18 +88,35 @@ struct NutritionTab: View {
 	}
 
 	private var header: some View {
-		HStack(alignment: .firstTextBaseline) {
+		HStack(alignment: .firstTextBaseline, spacing: 16) {
 			VStack(alignment: .leading, spacing: 2) {
 				NxText("Nutrition", variant: .h1)
 				NxText(todayLabel, variant: .bodySm, color: .muted)
 			}
+
 			Spacer()
-			Button { showTargets = true } label: {
-				Image(systemName: "slider.horizontal.3")
+
+			Menu {
+				Button {
+					showDishes = true
+				} label: {
+					Label("My dishes", systemImage: "fork.knife")
+				}
+				Button {
+					showTrend = true
+				} label: {
+					Label("Nutrition trends", systemImage: "chart.line.uptrend.xyaxis")
+				}
+				Button {
+					showTargets = true
+				} label: {
+					Label("Manage targets", systemImage: "slider.horizontal.3")
+				}
+			} label: {
+				Image(systemName: "ellipsis")
 					.font(.system(size: 18, weight: .semibold))
 					.foregroundStyle(Colors.text)
 			}
-			.buttonStyle(NxPressStyle())
 		}
 	}
 
@@ -139,7 +185,7 @@ struct NutritionTab: View {
 	// MARK: Diary
 
 	private var diarySection: some View {
-		let meals = store.todayDiary?.loggedMeals ?? []
+		let meals = store.todayDiary?.groupedMeals ?? []
 
 		return VStack(alignment: .leading, spacing: 12) {
 			HStack {
@@ -158,7 +204,14 @@ struct NutritionTab: View {
 				startAMeal
 			} else {
 				ForEach(meals) { meal in
-					DiaryMealCard(meal: meal, time: NutritionMock.mealTime(for: meal.name))
+					DiaryMealCard(
+						meal: meal,
+						time: NutritionMock.mealTime(for: meal.name),
+						onSaveAsDish: {
+							saveDishName = meal.name
+							saveDishFrom = meal
+						}
+					)
 				}
 			}
 		}
@@ -170,7 +223,9 @@ struct NutritionTab: View {
 			ScrollView(.horizontal, showsIndicators: false) {
 				HStack(spacing: 10) {
 					ForEach(["Breakfast", "Lunch", "Dinner", "Snack"], id: \.self) { meal in
-						Button { addFoodTarget = AddFoodTarget(meal: meal) } label: {
+						Button {
+							addFoodTarget = AddFoodTarget(meal: meal)
+						} label: {
 							HStack(spacing: 6) {
 								Image(systemName: "plus").font(.system(size: 13, weight: .bold))
 								Text(meal).font(.manrope(.medium, size: 14))
@@ -185,7 +240,9 @@ struct NutritionTab: View {
 				}
 			}
 
-			Button { showTargets = true } label: {
+			Button {
+				showTargets = true
+			} label: {
 				HStack(spacing: 12) {
 					Image(systemName: "target")
 						.font(.system(size: 18, weight: .medium))
@@ -210,18 +267,10 @@ struct NutritionTab: View {
 	// MARK: Bottom bar
 
 	private var bottomBar: some View {
-		HStack(spacing: 12) {
+		HStack {
 			NxButton(variant: .filled, label: "Add food", startIcon: "plus", fullWidth: true) {
-				addFoodTarget = AddFoodTarget(meal: "Snack")
+				addFoodTarget = AddFoodTarget(meal: MealSlot.suggested())
 			}
-			Button { showTrend = true } label: {
-				Image(systemName: "chart.line.uptrend.xyaxis")
-					.font(.system(size: 18, weight: .semibold))
-					.foregroundStyle(Colors.text)
-					.frame(width: 52, height: 52)
-					.overlay(Circle().stroke(Colors.grayLight, lineWidth: 1))
-			}
-			.buttonStyle(NxPressStyle())
 		}
 		.padding(.horizontal, 24)
 		.padding(.top, 12)
@@ -234,5 +283,7 @@ struct NutritionTab: View {
 }
 
 #Preview {
-	NavigationStack { NutritionTab() }
+	NavigationStack {
+		NutritionTab()
+	}
 }

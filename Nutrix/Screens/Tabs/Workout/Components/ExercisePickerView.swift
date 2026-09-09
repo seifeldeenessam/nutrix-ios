@@ -42,7 +42,9 @@ struct ExercisePickerView: View {
 		HStack {
 			NxText("Add exercise", variant: .h1)
 			Spacer()
-			Button { dismiss() } label: {
+			Button {
+				dismiss()
+			} label: {
 				Image(systemName: "xmark")
 					.font(.system(size: 14, weight: .bold))
 					.foregroundStyle(Colors.text)
@@ -64,7 +66,9 @@ struct ExercisePickerView: View {
 				.autocorrectionDisabled()
 				.textInputAutocapitalization(.never)
 			if !query.isEmpty {
-				Button { query = "" } label: {
+				Button {
+					query = ""
+				} label: {
 					Image(systemName: "xmark.circle.fill")
 						.font(.system(size: 16))
 						.foregroundStyle(Colors.textMuted)
@@ -132,7 +136,9 @@ struct ExercisePickerView: View {
 				variant: .bodySm,
 				color: .subtle
 			)
-			Button { add(exercise) } label: {
+			Button {
+				add(exercise)
+			} label: {
 				Image(systemName: added.contains(exercise.id) ? "checkmark" : "plus")
 					.font(.system(size: 15, weight: .bold))
 					.foregroundStyle(added.contains(exercise.id) ? Colors.white : Colors.text)

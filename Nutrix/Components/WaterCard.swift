@@ -46,7 +46,7 @@ struct WaterCard: View {
 					HStack(spacing: spacing) {
 						ForEach(0..<count, id: \.self) { index in
 							Capsule()
-								.fill(Double(index) < filled ? Colors.accent : Colors.grayLight)
+								.fill(Double(index) < filled ? Color.blue : Colors.grayLight)
 								.frame(width: width, height: 6)
 						}
 					}

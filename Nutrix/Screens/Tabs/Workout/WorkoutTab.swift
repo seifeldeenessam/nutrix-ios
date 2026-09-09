@@ -153,7 +153,9 @@ struct WorkoutTab: View {
 				}
 			} else {
 				ForEach(store.recentSessions) { session in
-					Button { showHistory = true } label: {
+					Button {
+						showHistory = true
+					} label: {
 						recentRow(session)
 					}
 					.buttonStyle(NxPressStyle())

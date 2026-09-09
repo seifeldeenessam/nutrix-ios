@@ -26,7 +26,7 @@ struct DailyTargetsView: View {
 
 	private let waterUnitOptions = [
 		SegmentedOption(label: "Millilitres", value: "ml"),
-		SegmentedOption(label: "Fluid ounces", value: "oz")
+		SegmentedOption(label: "Fluid ounces", value: "oz"),
 	]
 
 	private var macroCalories: Double {
@@ -80,7 +80,9 @@ struct DailyTargetsView: View {
 
 	private var header: some View {
 		HStack {
-			Button { dismiss() } label: {
+			Button {
+				dismiss()
+			} label: {
 				Image(systemName: "chevron.left")
 					.font(.system(size: 18, weight: .semibold))
 					.foregroundStyle(Colors.text)
@@ -89,7 +91,9 @@ struct DailyTargetsView: View {
 			Spacer()
 			NxText("Daily targets", variant: .h3)
 			Spacer()
-			Button { Task { await save() } } label: {
+			Button {
+				Task { await save() }
+			} label: {
 				NxText("Save", variant: .body, weight: .bold)
 			}
 			.buttonStyle(NxPressStyle())
@@ -192,13 +196,15 @@ struct DailyTargetsView: View {
 
 	private func save() async {
 		isSaving = true
-		await store.saveGoal(NutritionGoalUpdatePayload(
-			targetCalories: calories,
-			targetProtein: protein,
-			targetCarbohydrates: carbs,
-			targetFats: fats,
-			targetWaterIntake: water
-		))
+		await store.saveGoal(
+			NutritionGoalUpdatePayload(
+				targetCalories: calories,
+				targetProtein: protein,
+				targetCarbohydrates: carbs,
+				targetFats: fats,
+				targetWaterIntake: water
+			)
+		)
 		isSaving = false
 		if store.errorMessage == nil { dismiss() }
 	}

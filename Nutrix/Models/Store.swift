@@ -14,7 +14,6 @@ struct Store: Identifiable, Codable, Equatable {
 	var updatedAt: String
 }
 
-
 struct StoreCreatePayload: Codable {
 	var userId: String
 }

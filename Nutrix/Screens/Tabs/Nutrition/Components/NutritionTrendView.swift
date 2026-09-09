@@ -16,7 +16,7 @@ struct NutritionTrendView: View {
 
 	private let rangeOptions = [
 		SegmentedOption(label: "7 Days", value: "7d"),
-		SegmentedOption(label: "30 Days", value: "30d")
+		SegmentedOption(label: "30 Days", value: "30d"),
 	]
 
 	private var days: [NutritionDaySummary] { store.summary }
@@ -24,7 +24,6 @@ struct NutritionTrendView: View {
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: 24) {
-				header
 				Segmented(options: rangeOptions, value: $range)
 				metricChips
 				averageCard
@@ -34,21 +33,15 @@ struct NutritionTrendView: View {
 			.padding(24)
 		}
 		.background(Colors.background.ignoresSafeArea())
-		.toolbar(.hidden, for: .navigationBar)
+		.navigationTitle("Nutrition trends")
+		.navigationBarTitleDisplayMode(.inline)
 		.task { await store.loadSummary(range: range) }
 		.onChange(of: range) { _, newValue in
 			Task { await store.loadSummary(range: newValue) }
 		}
 	}
 
-	// MARK: Header
-	private var header: some View {
-		VStack(alignment: .leading, spacing: 2) {
-			NxText("Trend", variant: .h1)
-			NxText("Intake vs. target", variant: .bodySm, color: .muted)
-		}
-	}
-
+	// MARK: Metric chips
 	private var metricChips: some View {
 		ScrollView(.horizontal, showsIndicators: false) {
 			HStack(spacing: 8) {
@@ -120,8 +113,11 @@ struct NutritionTrendView: View {
 				y: .value(metric.label, metric.value(in: day))
 			)
 			.foregroundStyle(
-				.linearGradient(colors: [Colors.accent.opacity(0.18), Colors.accent.opacity(0.02)],
-								startPoint: .top, endPoint: .bottom)
+				.linearGradient(
+					colors: [Colors.accent.opacity(0.18), Colors.accent.opacity(0.02)],
+					startPoint: .top,
+					endPoint: .bottom
+				)
 			)
 
 			LineMark(
@@ -157,14 +153,14 @@ struct NutritionTrendView: View {
 
 	private var summaryTiles: some View {
 		let tolerance = NutritionMock.onTargetTolerance
-		var onTarget = 0, under = 0, over = 0
+		var onTarget = 0
+		var under = 0
+		var over = 0
 		for day in days {
 			let target = metric.target(in: day)
 			guard target > 0 else { continue }
 			let ratio = metric.value(in: day) / target
-			if ratio > 1 + tolerance { over += 1 }
-			else if ratio < 1 - tolerance { under += 1 }
-			else { onTarget += 1 }
+			if ratio > 1 + tolerance { over += 1 } else if ratio < 1 - tolerance { under += 1 } else { onTarget += 1 }
 		}
 		return HStack(spacing: 12) {
 			StatTile(label: "On target", value: "\(onTarget)", unit: "of \(days.count) days")
@@ -200,9 +196,7 @@ struct NutritionTrendView: View {
 
 		return HStack(spacing: 8) {
 			NxText(NutritionDate.shortDay(day.date), variant: .body, weight: .semibold)
-			if isToday { tag("TODAY", filled: true) }
-			else if over { tag("OVER", filled: false) }
-			else if under { tag("UNDER", filled: false) }
+			if isToday { tag("TODAY", filled: true) } else if over { tag("OVER", filled: false) } else if under { tag("UNDER", filled: false) }
 			Spacer()
 			HStack(spacing: 4) {
 				NxText(NutritionFormat.integer(value), variant: .body, weight: .bold)
@@ -230,11 +224,11 @@ enum TrendMetric: String, CaseIterable, Identifiable {
 
 	var label: String {
 		switch self {
-			case .calories: return "Calories"
-			case .protein: return "Protein"
-			case .carbs: return "Carbs"
-			case .fats: return "Fats"
-			case .water: return "Water"
+		case .calories: return "Calories"
+		case .protein: return "Protein"
+		case .carbs: return "Carbs"
+		case .fats: return "Fats"
+		case .water: return "Water"
 		}
 	}
 
@@ -242,25 +236,27 @@ enum TrendMetric: String, CaseIterable, Identifiable {
 
 	func value(in day: NutritionDaySummary) -> Double {
 		switch self {
-			case .calories: return Double(day.calories)
-			case .protein: return Double(day.protein)
-			case .carbs: return Double(day.carbohydrates)
-			case .fats: return Double(day.fats)
-			case .water: return day.water
+		case .calories: return Double(day.calories)
+		case .protein: return Double(day.protein)
+		case .carbs: return Double(day.carbohydrates)
+		case .fats: return Double(day.fats)
+		case .water: return day.water
 		}
 	}
 
 	func target(in day: NutritionDaySummary) -> Double {
 		switch self {
-			case .calories: return Double(day.goal.targetCalories)
-			case .protein: return Double(day.goal.targetProtein)
-			case .carbs: return Double(day.goal.targetCarbohydrates)
-			case .fats: return Double(day.goal.targetFats)
-			case .water: return Double(day.goal.targetWaterIntake ?? 0)
+		case .calories: return Double(day.goal.targetCalories)
+		case .protein: return Double(day.goal.targetProtein)
+		case .carbs: return Double(day.goal.targetCarbohydrates)
+		case .fats: return Double(day.goal.targetFats)
+		case .water: return Double(day.goal.targetWaterIntake ?? 0)
 		}
 	}
 }
 
 #Preview {
-	NavigationStack { NutritionTrendView() }
+	NavigationStack {
+		NutritionTrendView()
+	}
 }

@@ -48,6 +48,11 @@ extension NutritionDiaryMealDish {
 	var itemCount: Int { ingredients.count }
 }
 
+extension DishTemplate {
+	var macros: MacroTotals { ingredients.reduce(MacroTotals()) { $0 + $1.macros } }
+	var itemCount: Int { ingredients.count }
+}
+
 extension NutritionDiaryMeal {
 	var macros: MacroTotals { dishes.reduce(MacroTotals()) { $0 + $1.macros } }
 	var itemCount: Int { dishes.reduce(0) { $0 + $1.itemCount } }
@@ -64,6 +69,58 @@ extension NutritionDiary {
 	var itemCount: Int { meals.reduce(0) { $0 + $1.itemCount } }
 	var loggedMeals: [NutritionDiaryMeal] { meals.filter { !$0.ingredients.isEmpty } }
 	var hasAnythingLogged: Bool { itemCount > 0 || !waters.isEmpty }
+
+	/// `loggedMeals` collapsed so every entry sharing a name renders as one card.
+	/// The API stores each logging action as its own `NutritionDiaryMeal`, so
+	/// logging twice into "Snack" yields two records; here they merge into one
+	/// synthetic meal whose `dishes` (and thus macros/itemCount) are the union.
+	/// Groups are ordered Breakfast → Lunch → Dinner → Snack, then any other
+	/// names in first-seen order.
+	var groupedMeals: [NutritionDiaryMeal] {
+		let canonicalOrder = ["Breakfast", "Lunch", "Dinner", "Snack"]
+		var order: [String] = []
+		var groups: [String: [NutritionDiaryMeal]] = [:]
+		for meal in loggedMeals {
+			if groups[meal.name] == nil { order.append(meal.name) }
+			groups[meal.name, default: []].append(meal)
+		}
+
+		let sortedNames = order.sorted { lhs, rhs in
+			let li = canonicalOrder.firstIndex(of: lhs) ?? canonicalOrder.count
+			let ri = canonicalOrder.firstIndex(of: rhs) ?? canonicalOrder.count
+			if li != ri { return li < ri }
+			return (order.firstIndex(of: lhs) ?? 0) < (order.firstIndex(of: rhs) ?? 0)
+		}
+
+		return sortedNames.map { name in
+			let members = groups[name] ?? []
+			let first = members[0]
+			return NutritionDiaryMeal(
+				id: name,
+				name: name,
+				diaryId: first.diaryId,
+				createdAt: first.createdAt,
+				updatedAt: first.updatedAt,
+				dishes: members.flatMap(\.dishes)
+			)
+		}
+	}
+}
+
+// MARK: - Meal slot
+
+enum MealSlot {
+	/// Best-guess meal name for a moment in the day, matching the four meal
+	/// buckets the diary uses. Boundaries: 04–11 Breakfast, 11–16 Lunch,
+	/// 16–21 Dinner, otherwise Snack.
+	static func suggested(at date: Date = .now) -> String {
+		switch Calendar.current.component(.hour, from: date) {
+		case 4..<11: return "Breakfast"
+		case 11..<16: return "Lunch"
+		case 16..<21: return "Dinner"
+		default: return "Snack"
+		}
+	}
 }
 
 // MARK: - Formatting

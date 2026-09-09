@@ -54,7 +54,7 @@
       <EnvironmentVariables>
          <EnvironmentVariable
             key = "API_URL"
-            value = "http://localhost:3000"
+            value = "https://nutrix-api-staging.up.railway.app"
             isEnabled = "NO">
          </EnvironmentVariable>
       </EnvironmentVariables>

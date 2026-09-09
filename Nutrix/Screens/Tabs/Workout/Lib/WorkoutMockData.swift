@@ -50,7 +50,7 @@ enum WorkoutMock {
 		"Barbell Row": "8 × 80 kg",
 		"Lat Pulldown": "10 × 65 kg",
 		"Dumbbell Curl": "12 × 14 kg",
-		"Back Squat": "5 × 110 kg"
+		"Back Squat": "5 × 110 kg",
 	]
 
 	static func lastLogged(for exerciseName: String) -> String? {
@@ -60,8 +60,8 @@ enum WorkoutMock {
 	// MARK: Personal-record deltas, keyed by exercise name
 
 	struct PRNote {
-		var line: String        // "82.5 kg × 8 — up 5 kg from 9 May"
-		var deltaContext: String // "up 5 kg from 9 May"
+		var line: String  // "82.5 kg × 8 — up 5 kg from 9 May"
+		var deltaContext: String  // "up 5 kg from 9 May"
 	}
 
 	private static let prHistory: [String: PRNote] = [

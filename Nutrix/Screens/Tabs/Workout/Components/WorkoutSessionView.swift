@@ -84,7 +84,7 @@ struct WorkoutSessionView: View {
 			Segmented(
 				options: [
 					SegmentedOption(label: "KG", value: WeightUnit.kilogram.rawValue),
-					SegmentedOption(label: "LB", value: WeightUnit.pound.rawValue)
+					SegmentedOption(label: "LB", value: WeightUnit.pound.rawValue),
 				],
 				value: $unitRaw
 			)

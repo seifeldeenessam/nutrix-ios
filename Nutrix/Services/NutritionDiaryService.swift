@@ -36,6 +36,10 @@ struct NutritionDiaryService {
 		try await api.post("/nutrition/diary/dishes/\(dishId)/ingredients", ingredient)
 	}
 
+	func logDish(diaryId: String, _ payload: LogDishPayload) async throws -> NutritionDiaryMealDish {
+		try await api.post("/nutrition/diary/\(diaryId)/log-dish", payload)
+	}
+
 	func removeIngredient(ingredientId: String) async throws -> NutritionDiaryMealDishIngredient {
 		try await api.delete("/nutrition/diary/ingredients/\(ingredientId)")
 	}
