@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-private let tickSpacing: CGFloat = 12
+private let tickPitch: CGFloat = 12   // centre-to-centre distance between ticks
 private let rulerHeight: CGFloat = 80
 
 struct Ruler: View {
@@ -18,10 +18,25 @@ struct Ruler: View {
 	var unit: String?
 	var caption: String?
 
-	@State private var containerWidth: CGFloat = 0
-	@State private var scrollIndex: Int? = nil
+	@State private var offset: CGFloat = 0
+	@State private var dragStartOffset: CGFloat = 0
+	@State private var isDragging = false
+	@State private var lastHapticIdx: Int = -1
+
+	private let haptic = UIImpactFeedbackGenerator(style: .light)
 
 	private var totalSteps: Int { Int(((max - min) / step).rounded()) }
+
+	// Offset from the leading edge that places tick `idx` under the centre pointer.
+	// Uses the actual container width so the HStack is positioned explicitly, not via
+	// ZStack centering (which causes render skipping when the tape is very wide).
+	private func offsetFor(idx: Double, width: CGFloat) -> CGFloat {
+		width / 2 - 0.75 - CGFloat(idx) * tickPitch
+	}
+
+	private func idxFromOffset(_ off: CGFloat, width: CGFloat) -> Double {
+		(width / 2 - 0.75 - off) / tickPitch
+	}
 
 	var body: some View {
 		VStack(spacing: 16) {
@@ -41,58 +56,81 @@ struct Ruler: View {
 			// Tick tape
 			GeometryReader { geo in
 				let width = geo.size.width
-				ZStack(alignment: .top) {
-					// Accent centre pointer
-					Rectangle()
-						.fill(Colors.text)
-						.frame(width: 2, height: rulerHeight)
-						.shadow(color: Colors.black.opacity(1), radius: 1)
-						.frame(maxWidth: .infinity)
-						.allowsHitTesting(false)
-						.zIndex(1)
 
-					ScrollViewReader { proxy in
-						ScrollView(.horizontal, showsIndicators: false) {
-							HStack(alignment: .bottom, spacing: tickSpacing - 1) {
-								ForEach(0...totalSteps, id: \.self) { i in
-									let h = tickHeight(index: i)
-									Rectangle()
-										.fill(Colors.grayLight)
-										.frame(width: 1.5, height: h)
-										.frame(maxHeight: rulerHeight, alignment: .bottom)
-										.id(i)
-								}
+				// Clear fill establishes the full-width clipping frame.
+				// The HStack is overlaid from the leading edge and shifted by `offset`,
+				// which is computed from the real width so tick positions are exact.
+				Color.clear
+					.overlay(alignment: .topLeading) {
+						HStack(alignment: .bottom, spacing: tickPitch - 1.5) {
+							ForEach(0...totalSteps, id: \.self) { i in
+								Rectangle()
+									.fill(Colors.grayLight)
+									.frame(width: 1.5, height: tickHeight(index: i))
+									.frame(maxHeight: rulerHeight, alignment: .bottom)
 							}
-							.padding(.horizontal, width / 2 - tickSpacing / 2)
-							.scrollTargetLayout()
 						}
-						.scrollTargetBehavior(.viewAligned(limitBehavior: .always))
-						.scrollPosition(id: $scrollIndex, anchor: .center)
-						// Scroll → value: update value when the user drags to a new tick
-						.onChange(of: scrollIndex) { _, newIdx in
-							guard let newIdx else { return }
-							let raw = min + Double(newIdx) * step
-							let clamped = Swift.max(min, Swift.min(max, raw))
-							let rounded = (clamped / step).rounded() * step
-							let newValue = Double(String(format: step < 1 ? "%.1f" : "%.0f", rounded)) ?? rounded
-							guard newValue != value else { return }
-							value = newValue
-						}
-						// Value → scroll: animate to new position when value is set externally
-						.onChange(of: value) { _, newValue in
-							let newIdx = Int(((newValue - min) / step).rounded())
-							guard scrollIndex != newIdx else { return }
-							withAnimation { scrollIndex = newIdx }
-						}
-						.frame(height: rulerHeight)
-						.onAppear {
-							let idx = Int(((value - min) / step).rounded())
-							scrollIndex = idx
-							proxy.scrollTo(idx, anchor: .center)
-						}
+						.offset(x: offset)
+						.allowsHitTesting(false)
 					}
-				}
-				.onAppear { containerWidth = width }
+					.clipped()
+					// Centre pointer rendered outside the clip so it is always visible
+					.overlay(alignment: .top) {
+						Rectangle()
+							.fill(Colors.text)
+							.frame(width: 2, height: rulerHeight)
+							.shadow(color: Colors.black.opacity(1), radius: 1)
+							.allowsHitTesting(false)
+					}
+					.contentShape(Rectangle())
+					.gesture(
+						DragGesture(minimumDistance: 1)
+							.onChanged { g in
+								isDragging = true
+								let minOff = width / 2 - 0.75 - CGFloat(totalSteps) * tickPitch
+								let maxOff = width / 2 - 0.75
+								let raw = dragStartOffset + g.translation.width
+								offset = Swift.max(minOff, Swift.min(maxOff, raw))
+								let idx = Swift.max(0, Swift.min(Double(totalSteps), idxFromOffset(offset, width: width).rounded()))
+								let intIdx = Int(idx)
+								if intIdx != lastHapticIdx {
+									haptic.impactOccurred()
+									lastHapticIdx = intIdx
+								}
+								let rawVal = min + idx * step
+								value = Double(String(format: step < 1 ? "%.1f" : "%.0f", rawVal)) ?? rawVal
+							}
+							.onEnded { g in
+								let minOff = width / 2 - 0.75 - CGFloat(totalSteps) * tickPitch
+								let maxOff = width / 2 - 0.75
+								let raw = dragStartOffset + g.translation.width
+								let clamped = Swift.max(minOff, Swift.min(maxOff, raw))
+								let snappedIdx = Swift.max(0, Swift.min(Double(totalSteps), idxFromOffset(clamped, width: width).rounded()))
+								let snappedOff = offsetFor(idx: snappedIdx, width: width)
+								withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+									offset = snappedOff
+								}
+								dragStartOffset = snappedOff
+								let rawVal = min + snappedIdx * step
+								value = Double(String(format: step < 1 ? "%.1f" : "%.0f", rawVal)) ?? rawVal
+								isDragging = false
+							}
+					)
+					.onAppear {
+						let idx = ((value - min) / step).rounded()
+						offset = offsetFor(idx: idx, width: width)
+						dragStartOffset = offset
+					}
+					.onChange(of: value) { _, newValue in
+						guard !isDragging else { return }
+						let idx = ((newValue - min) / step).rounded()
+						let newOff = offsetFor(idx: idx, width: width)
+						guard abs(newOff - offset) > 0.5 else { return }
+						withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+							offset = newOff
+						}
+						dragStartOffset = newOff
+					}
 			}
 			.frame(height: rulerHeight)
 
